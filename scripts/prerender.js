@@ -22,6 +22,11 @@ import { aboutPageData } from '../src/data/pages/about.js'
 import { findMePageData } from '../src/data/pages/findMe.js'
 import { blogEntries } from '../src/data/blogPages/index.js'
 
+function projectReadme(slug) {
+  const file = path.resolve('src/data/readmes', `${slug}.md`)
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : ''
+}
+
 const esc = (value = '') =>
   String(value)
     .replace(/&/g, '&amp;')
@@ -238,7 +243,7 @@ function llmsFullTxt() {
   const projectText = projects
     .map(
       (p) =>
-        `### ${p.title}\n\nCategory: ${categoryLabel[p.category]}${p.building ? ' (in progress)' : ''}\n\n${p.description}\n\nRepo: ${p.repoUrl}${p.link ? `\n${p.linkLabel ?? 'Demo'}: ${p.link}` : ''}`,
+        `### ${p.title}\n\nCategory: ${categoryLabel[p.category]}${p.building ? ' (in progress)' : ''}\n\n${p.description}\n\nRepo: ${p.repoUrl}${p.link ? `\n${p.linkLabel ?? 'Demo'}: ${p.link}` : ''}${projectReadme(p.slug) ? `\n\n${projectReadme(p.slug)}` : ''}`,
     )
     .join('\n\n')
 
