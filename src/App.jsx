@@ -13,6 +13,7 @@ import {
   HomePage,
   NotFoundPage,
   ProjectsPage,
+  ProjectReadmePage,
   FindMePage,
   BlogPage,
   BlogPostPage,
@@ -24,6 +25,7 @@ const pageMap = {
   home: HomePage,
   about: AboutPage,
   projects: ProjectsPage,
+  'project-readme': ProjectReadmePage,
   'find-me': FindMePage,
   blog: BlogPage,
   'blog-post': BlogPostPage,
@@ -48,7 +50,12 @@ function parseRoute(url) {
     .filter(Boolean)
 
   return {
-    page: first === 'blog' && slug ? 'blog-post' : first || 'home',
+    page:
+      first === 'blog' && slug
+        ? 'blog-post'
+        : first === 'projects' && slug
+          ? 'project-readme'
+          : first || 'home',
     slug,
     pathname,
     search,

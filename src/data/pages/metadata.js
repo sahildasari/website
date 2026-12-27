@@ -1,7 +1,7 @@
 // Per-route metadata shared by the app (client-side navigation) and the
 // build-time prerender in scripts/prerender.js (what crawlers and AI agents see).
 import { blogEntries } from '../blogPages/index.js'
-import { demoPath, projects } from './projects.js'
+import { demoPath, getProject, projects } from './projects.js'
 
 export const site = {
   url: 'https://sahildasari.dev',
@@ -64,6 +64,17 @@ export function getPostMeta(slug) {
   }
 }
 
+export function getProjectMeta(slug) {
+  const project = getProject(slug)
+  if (!project) return null
+  return {
+    path: `/projects/${project.slug}`,
+    title: `Sahil Dasari | ${project.title}`,
+    description: project.description,
+    project,
+  }
+}
+
 // Pages for demos shown on the site: playable games and circuit board viewers.
 export function getDemoMeta(path) {
   const project = projects.find((entry) => demoPath(entry) === path)
@@ -92,6 +103,7 @@ export const notFoundMeta = {
 export function getRouteMeta(pageKey, pathname = '/') {
   const slug = pathname.split('/').filter(Boolean)[1]
   if (pageKey === 'blog-post') return getPostMeta(slug) ?? notFoundMeta
+  if (pageKey === 'project-readme') return getProjectMeta(slug) ?? notFoundMeta
   if (pageKey === 'play' || pageKey === 'pcb') {
     return getDemoMeta(`/${pageKey}/${slug}`) ?? notFoundMeta
   }

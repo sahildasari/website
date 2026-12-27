@@ -786,12 +786,229 @@ textarea {
   border-bottom-color: var(--accent);
 }
 
-/* Projects list — text rows, not cards. */
+/* Projects list — compact text rows on the home page. */
 .project-list {
   margin: 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line);
+}
+
+/* Projects page: cards that lift and reveal a picture on hover. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card {
+  position: relative;
+  display: flex;
+  min-height: 15.5rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--accent) 10%, var(--bg)),
+      var(--bg) 58%
+    );
+  box-shadow: 0 0 0 transparent;
+  translate: 0 0;
+  transition:
+    translate 0.28s ease,
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.project-card-media,
+.project-card-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.project-card-media {
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+
+.project-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-card-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--accent) 55%, transparent);
+  font-family: 'Sixtyfour Convergence', cursive;
+  font-size: 4.5rem;
+  background:
+    radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 46%),
+    color-mix(in srgb, var(--accent) 12%, var(--bg));
+}
+
+.project-card-scrim {
+  opacity: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(7, 4, 2, 0.28) 0%,
+      rgba(7, 4, 2, 0.72) 48%,
+      rgba(7, 4, 2, 0.9) 100%
+    );
+  transition: opacity 0.35s ease;
+}
+
+.project-card-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1.05rem 1.05rem 0.95rem;
+}
+
+.project-card .project-main {
+  flex: 1;
+}
+
+.project-card .link-desc {
+  max-width: none;
+}
+
+.project-card-meta,
+.project-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+}
+
+.project-card-actions {
+  margin-top: auto;
+}
+
+.project-expand,
+.project-repo {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: 'Google Sans Code', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.project-repo::after {
+  content: '↗';
+  margin-left: 0.25rem;
+  font-size: 0.85em;
+}
+
+.project-expand:hover,
+.project-expand:focus-visible,
+.project-repo:hover,
+.project-repo:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+  translate: 0 -6px;
+}
+
+.project-card:hover .project-card-media,
+.project-card:focus-within .project-card-media {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.project-card:hover .project-card-scrim,
+.project-card:focus-within .project-card-scrim {
+  opacity: 1;
+}
+
+.project-card:hover .link-title,
+.project-card:focus-within .link-title,
+.project-card:hover .link-desc,
+.project-card:focus-within .link-desc,
+.project-card:hover .project-commit,
+.project-card:focus-within .project-commit,
+.project-card:hover .project-tag,
+.project-card:focus-within .project-tag,
+.project-card:hover .project-hours,
+.project-card:focus-within .project-hours {
+  color: #f7f1e8;
+}
+
+.project-card:hover .link-desc,
+.project-card:focus-within .link-desc {
+  color: rgba(247, 241, 232, 0.86);
+}
+
+.project-card:hover .project-tag,
+.project-card:focus-within .project-tag,
+.project-card:hover .project-commit,
+.project-card:focus-within .project-commit {
+  color: rgba(247, 241, 232, 0.7);
+}
+
+.project-card:hover .project-hours,
+.project-card:focus-within .project-hours {
+  border-color: rgba(247, 241, 232, 0.28);
+}
+
+.project-card:hover .project-expand,
+.project-card:focus-within .project-expand,
+.project-card:hover .project-repo,
+.project-card:focus-within .project-repo,
+.project-card:hover .project-demo,
+.project-card:focus-within .project-demo {
+  border-color: rgba(247, 241, 232, 0.7);
+  color: #f7f1e8;
+}
+
+.project-card:hover .project-expand:hover,
+.project-card:hover .project-repo:hover,
+.project-card:hover .project-demo:hover,
+.project-card:focus-within .project-expand:focus-visible,
+.project-card:focus-within .project-repo:focus-visible,
+.project-card:focus-within .project-demo:focus-visible {
+  background: #f7f1e8;
+  border-color: #f7f1e8;
+  color: #1c1712;
+}
+
+.project-card .project-main:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (hover: none) {
+  .project-card:hover,
+  .project-card:focus-within {
+    translate: 0 0;
+  }
 }
 
 /* Rows stay hidden until revealed, then rise in one after another. */
@@ -1144,6 +1361,103 @@ textarea {
   color: var(--accent-bright);
 }
 
+.readme-back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.4rem;
+  margin: 0 0 1.2rem;
+}
+
+.readme-status {
+  margin-top: 1.2rem;
+}
+
+.readme-body h1,
+.readme-body h2,
+.readme-body h3,
+.readme-body h4 {
+  margin: 2.2rem 0 0.9rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 2rem;
+}
+
+.readme-body h1 {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+}
+
+.readme-body img,
+.readme-body video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 8px;
+}
+
+.readme-body pre {
+  overflow-x: auto;
+  margin: 0 0 1.2rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg));
+}
+
+.readme-body code {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 0.86em;
+}
+
+.readme-body :not(pre) > code {
+  padding: 0.08rem 0.32rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.readme-body table {
+  display: block;
+  width: 100%;
+  margin: 0 0 1.3rem;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.readme-body th,
+.readme-body td {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  text-align: left;
+  vertical-align: top;
+}
+
+.readme-body th {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.readme-body hr {
+  margin: 1.8rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.readme-body details {
+  margin: 0.8rem 0 1.2rem;
+}
+
+.readme-body summary {
+  cursor: pointer;
+  color: var(--text);
+}
+
+.readme-body ol {
+  margin: 0.6rem 0 1.3rem;
+  padding-left: 1.2rem;
+  color: var(--muted);
+}
+
 /* Command bar: opened with / or ctrl+k. */
 .cmd-backdrop {
   position: fixed;
@@ -1470,6 +1784,10 @@ textarea {
 
   .home-columns {
     gap: 1.75rem;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
   }
 
   .project-row {

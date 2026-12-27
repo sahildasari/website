@@ -1,9 +1,9 @@
-import { demoPath } from '../data/pages/projects'
+import { demoPath, projectPath } from '../data/pages/projects'
 
-// One project in a list: title and description link to the repo, with an optional
+// One project in a compact list: title opens the on-site README, with an optional
 // hours badge by the title, the latest commit message under the description, and
 // a tag, last-push note, and demo button on the right.
-// Used by the home and projects pages.
+// Used by the home page.
 export default function ProjectRow({ project, commit, hours, tag, updated, ...itemProps }) {
   const demoLabel = project.linkLabel ?? 'try'
   // Games and boards open on the site; every other demo opens in a new tab.
@@ -14,10 +14,10 @@ export default function ProjectRow({ project, commit, hours, tag, updated, ...it
   return (
     <li className="project-item" {...itemProps}>
       <div className="project-row">
-        <a className="project-main" href={project.repoUrl} rel="noreferrer" target="_blank">
+        <a className="project-main" href={projectPath(project)}>
           <span className="link-title">
             {project.title}
-            <span className="link-arrow" aria-hidden="true">↗</span>
+            <span className="link-arrow" aria-hidden="true">→</span>
             {hours ? (
               <span className="project-hours" title="Coding time tracked with Hackatime">
                 {hours} logged

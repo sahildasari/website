@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import PageHeader from '../components/PageHeader'
-import ProjectRow from '../components/ProjectRow'
+import ProjectCard from '../components/ProjectCard'
 import {
   projectCategories,
   projects,
@@ -52,9 +52,9 @@ function ProjectList({ items }) {
   }, [])
 
   return (
-    <ul className="project-list" ref={listRef}>
+    <ul className="project-grid" ref={listRef}>
       {items.map((project) => (
-        <ProjectRow
+        <ProjectCard
           commit={project.building ? (latestCommit(project) ?? '') : undefined}
           data-revealed={revealed.has(project.slug)}
           data-slug={project.slug}

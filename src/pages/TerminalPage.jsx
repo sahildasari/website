@@ -5,7 +5,7 @@ import { aboutPageData } from '../data/pages/about'
 import { findMePageData } from '../data/pages/findMe'
 import { homePageData, motto } from '../data/pages/home'
 import { navItems } from '../data/pages/navigation'
-import { demoPath, projectCategories, projects } from '../data/pages/projects'
+import { demoPath, projectCategories, projectPath, projects } from '../data/pages/projects'
 import { useHackatime } from '../lib/hackatime'
 import { navigate } from '../lib/navigate'
 
@@ -85,6 +85,7 @@ const commands = {
       return [
         `${project.title} [${status}]${hours ? ` ${hours} logged` : ''}`,
         project.description,
+        { label: 'readme', text: projectPath(project), href: projectPath(project) },
         { label: 'repo  ', text: project.repoUrl, href: project.repoUrl },
         demo && { label: 'demo  ', text: demo, href: demo },
       ].filter(Boolean)
@@ -92,14 +93,25 @@ const commands = {
   },
   open: {
     usage: 'open <project>',
-    about: "open a project's demo, or its repo if it has none",
+    about: "open a project's demo, or its readme if it has none",
     run(args) {
       const project = findProject(args.join(' '))
       if (!project) return [`open: ${args.join(' ') || 'nothing'}: no such project. try: ls projects`]
 
       if (demoPath(project)) navigate(demoPath(project))
-      else window.open(project.link ?? project.repoUrl, '_blank', 'noreferrer')
+      else if (project.link) window.open(project.link, '_blank', 'noreferrer')
+      else navigate(projectPath(project))
       return [`opening ${project.title.toLowerCase()}...`]
+    },
+  },
+  readme: {
+    usage: 'readme <project>',
+    about: "open a project's readme on this site",
+    run(args) {
+      const project = findProject(args.join(' '))
+      if (!project) return [`readme: ${args.join(' ') || 'nothing'}: no such project. try: ls projects`]
+      navigate(projectPath(project))
+      return [`opening ${project.title.toLowerCase()} readme...`]
     },
   },
   cd: {

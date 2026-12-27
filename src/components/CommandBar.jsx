@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { findMePageData } from '../data/pages/findMe'
 import { navItems } from '../data/pages/navigation'
-import { demoPath, projectCategories, projects } from '../data/pages/projects'
+import { demoPath, projectCategories, projectPath, projects } from '../data/pages/projects'
 import { navigate } from '../lib/navigate'
 import { seasonNames } from './SeasonParticles'
 
@@ -15,6 +15,7 @@ const verbHelp = {
   play: 'play a game',
   'view pcb': 'look at a board',
   try: 'open a live demo',
+  readme: 'read a project write-up',
   repo: 'see the code on github',
   open: 'open a link',
   mail: '',
@@ -55,6 +56,12 @@ function buildCommands({ theme, onSeason, onToggleTheme }) {
         hint: demoPath(project) ? 'here' : host(project.link),
         run: demoPath(project) ? () => navigate(demoPath(project)) : openTab(project.link),
       })),
+    ...projects.map((project) => ({
+      verb: 'readme',
+      label: project.title,
+      hint: 'on this site',
+      run: () => navigate(projectPath(project)),
+    })),
     ...projects.map((project) => ({
       verb: 'repo',
       label: project.title,

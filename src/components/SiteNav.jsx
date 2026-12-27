@@ -6,7 +6,10 @@ export default function SiteNav({ currentPage, theme, onOpenCommands, onToggleTh
     <nav className="topnav" aria-label="Primary navigation">
       {navItems.map((item, index) => {
         const pageKey = item.href.replace(/^\//, '')
-        const isActive = currentPage === pageKey || (pageKey === 'blog' && currentPage === 'blog-post')
+        const isActive =
+          currentPage === pageKey ||
+          (pageKey === 'blog' && currentPage === 'blog-post') ||
+          (pageKey === 'projects' && currentPage === 'project-readme')
 
         return (
           <a
