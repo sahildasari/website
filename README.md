@@ -17,7 +17,7 @@ Create a production build with `npm run build`, or serve that build locally with
 src/
 	App.jsx                   Route handling and the shared site shell
 	entry-server.jsx          Renders a route to HTML for the build-time prerender
-	components/               Navigation, command bar, project cards and rows, seasonal particles, the 404 game
+	components/               Navigation, command bar, project rows, seasonal particles, the 404 game
 	data/
 		pages/                  Content and metadata for the main site pages
 		blogPages/              Blog post template and the (currently empty) post list
@@ -35,21 +35,21 @@ The site uses client-side path routes such as `/home`, `/projects`, `/projects/<
 ## Features
 
 - **Command bar**: press `/` or `Ctrl+K` (or the `cmd: /` button in the nav) and it lists the commands: `ssh`, `ls`, `play`, `view pcb`, `try`, `repo`, `open`, `mail`, `theme`, and `season`. Pick one to see what it can take, or just type, for example `ssh projects`, `play chess`, or `ls hardware`. The commands are built from the same data as the pages in `src/components/CommandBar.jsx`.
-- **Project cards**: the projects page shows each project as a card. Hover or focus lifts the card and fades in its cover picture, with an expand button that opens `/projects/<slug>`. That page renders the repo README (or a local `readme` markdown string on the project) with headings, code, images, and video. Cover pictures live on the project as `cover`; projects without one use a lettered placeholder.
+- **Project rows**: projects stay in the original horizontal list. Hover or focus lifts a row and fades in its cover picture, with an expand button that opens `/projects/<slug>`. That page renders the repo README (or a local `readme` markdown string on the project) with headings, code, images, and video. Cover pictures live on the project as `cover`; projects without one use a lettered placeholder.
 - **Shareable project sections**: the open tab on the projects page lives in the URL, such as `/projects?tab=hardware`.
 - **Last push dates**: project rows show "pushed 2d ago" from one request to the public GitHub API (`src/lib/github.js`). If GitHub can't be reached, the notes are simply left out.
 - **Hackatime hours**: project rows show a "56h logged" badge and the home page shows the all-time total and streak, from one request to Hackatime's public stats (`src/lib/hackatime.js`). Time is matched to a project by its repo name; other names it was tracked under go in that project's `hackatime` list in `src/data/pages/projects.js`. Projects with under an hour logged show no badge.
 - **Latest commit**: projects marked `building` show the first line of their newest commit, skipping automatic backup commits and merges. That is one more GitHub request per in-progress project, cached for the browser session.
 - **Demos on the site**: a project with an `embed` entry in `src/data/pages/projects.js` gets a page at `/play/<slug>` that runs the game through itch.io's embeddable player, and a project with a `pcb` list of KiCad files gets a board and schematic viewer at `/pcb/<slug>` (KiCanvas, reading the files straight from the repo). Both are `src/pages/DemoPage.jsx`, and the project's demo button opens that page instead of leaving the site. `upload` is the id from itch.io's "Embed game" link; it changes if a build is re-uploaded as a new file.
 - **Terminal**: `/terminal` is a small shell over the same data (`src/pages/TerminalPage.jsx`). `help` lists the commands: `ls`, `cat`, `open`, `cd`, `neofetch`, `theme`, `season`, and a few unlisted ones. Tab completes names and the arrow keys walk through history.
-- **Keyboard shortcuts**: `g` then a page's first letter jumps there (`g h` home, `g p` projects, `g a` about, `g b` blog, `g f` find me, `g t` terminal). `j` and `k` move down and up the project cards or rows, and `Enter` opens the one in focus.
+- **Keyboard shortcuts**: `g` then a page's first letter jumps there (`g h` home, `g p` projects, `g a` about, `g b` blog, `g f` find me, `g t` terminal). `j` and `k` move down and up the project rows, and `Enter` opens the one in focus.
 - **Page fades**: moving between pages fades the content area using the browser's View Transitions API (`src/lib/navigate.js`). Browsers without it, and visitors who ask for reduced motion, get an instant change.
 - **Lost cursor**: the not-found page has a one-button jumping game drawn on a canvas (`src/components/LostCursor.jsx`). The best score stays in the browser.
 - **Seasons**: an inline script in `index.html` sets `data-season` on `<html>` by date: winter (Dec 1 to Jan 5, snow), spring (Mar 20 to Apr 30, petals), summer (Jun 21 to Aug 31, fireflies), and autumn (Oct 1 to Nov 30, leaves). Colors and particle shapes live in `src/index.css`; particle counts in `src/components/SeasonParticles.jsx`. Type `season spring` in the command bar to preview one.
 
 ## Page Data
 
-Files in `src/data/pages/` hold the content for the main pages. For example, edit `home.js` for the home-page title and description, `projects.js` for project cards, cover pictures, and category tabs, and `about.js` for About-page sections. `navigation.js` controls the primary navigation links, and `metadata.js` controls browser tab titles. A project can set `cover` to an image URL and `readme` to local markdown; otherwise the README page fetches the GitHub repo README.
+Files in `src/data/pages/` hold the content for the main pages. For example, edit `home.js` for the home-page title and description, `projects.js` for project rows, cover pictures, and category tabs, and `about.js` for About-page sections. `navigation.js` controls the primary navigation links, and `metadata.js` controls browser tab titles. A project can set `cover` to an image URL and `readme` to local markdown; otherwise the README page fetches the GitHub repo README.
 
 ## Blog
 
