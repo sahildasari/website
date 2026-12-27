@@ -280,32 +280,26 @@ textarea {
 }
 
 /* Home columns are narrow: the description keeps the full width, and
-   expand/demo sit on the tag line underneath. */
+   expand/repo/demo sit on the tag line underneath. The side column stays a
+   real box so its z-index keeps those buttons above the hover photo. */
 .home-column .project-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr;
   row-gap: 0.35rem;
 }
 
-.home-column .project-main {
-  grid-column: 1 / -1;
+.home-column .project-main,
+.home-column .project-side {
+  position: relative;
+  z-index: 1;
 }
 
 .home-column .project-side {
-  display: contents;
-}
-
-.home-column .project-tag {
-  grid-column: 1;
-}
-
-.home-column .project-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.35rem;
-  grid-column: 2;
-  align-self: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.8rem;
 }
 
 /* Motto stays pinned to the bottom of the screen while the page scrolls behind it. */
@@ -802,7 +796,8 @@ textarea {
   border-top: 1px solid var(--line);
 }
 
-.project-expand {
+.project-expand,
+.project-repo {
   display: inline-flex;
   align-items: center;
   padding: 0.22rem 0.6rem;
@@ -818,10 +813,18 @@ textarea {
 }
 
 .project-expand:hover,
-.project-expand:focus-visible {
+.project-expand:focus-visible,
+.project-repo:hover,
+.project-repo:focus-visible {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--bg);
+}
+
+.project-repo::after {
+  content: '↗';
+  margin-left: 0.25rem;
+  font-size: 0.85em;
 }
 
 /* Rows stay hidden until revealed, then rise in one after another. */
@@ -851,6 +854,7 @@ textarea {
 .project-row-scrim {
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
 }
 
@@ -951,6 +955,8 @@ textarea {
 
 .project-row:hover .project-expand,
 .project-row:focus-within .project-expand,
+.project-row:hover .project-repo,
+.project-row:focus-within .project-repo,
 .project-row:hover .project-demo,
 .project-row:focus-within .project-demo {
   border-color: rgba(247, 241, 232, 0.7);
@@ -958,8 +964,10 @@ textarea {
 }
 
 .project-row:hover .project-expand:hover,
+.project-row:hover .project-repo:hover,
 .project-row:hover .project-demo:hover,
 .project-row:focus-within .project-expand:focus-visible,
+.project-row:focus-within .project-repo:focus-visible,
 .project-row:focus-within .project-demo:focus-visible {
   background: #f7f1e8;
   border-color: #f7f1e8;
@@ -970,6 +978,29 @@ textarea {
   .project-row:hover,
   .project-row:focus-within {
     translate: 0 0;
+  }
+
+  /* Touch screens never hover, so a faint cover stays visible at rest.
+     Keep the dark scrim off until hover so the row text stays readable. */
+  .project-row-media {
+    opacity: 0.12;
+    transform: none;
+  }
+
+  .project-row-scrim {
+    opacity: 0;
+  }
+
+  .project-row .project-tag,
+  .project-row .project-commit {
+    color: var(--muted);
+  }
+
+  .project-expand,
+  .project-repo,
+  .project-demo {
+    min-height: 2.75rem;
+    padding: 0.55rem 0.9rem;
   }
 }
 
@@ -1328,13 +1359,40 @@ textarea {
   font-size: clamp(1.7rem, 3vw, 2.3rem);
 }
 
+.readme-body {
+  overflow-wrap: break-word;
+}
+
 .readme-body img,
 .readme-body video {
   display: block;
   max-width: 100%;
-  height: auto;
   margin: 1rem 0;
   border-radius: 8px;
+}
+
+.readme-body img:not([height]),
+.readme-body video {
+  height: auto;
+}
+
+.readme-body img[height] {
+  width: auto;
+}
+
+.readme-body p img {
+  display: inline-block;
+  margin: 0.15rem 0.4rem 0.15rem 0;
+  vertical-align: middle;
+}
+
+.readme-body video {
+  width: auto;
+  max-width: 100%;
+  max-height: min(70vh, 36rem);
+  margin-inline: auto;
+  object-fit: contain;
+  background: #000;
 }
 
 .readme-body pre {
@@ -1360,9 +1418,23 @@ textarea {
 .readme-body table {
   display: block;
   width: 100%;
+  max-width: 100%;
   margin: 0 0 1.3rem;
   overflow-x: auto;
   border-collapse: collapse;
+}
+
+.readme-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.readme-pager a {
+  color: var(--accent);
 }
 
 .readme-body th,
@@ -1372,6 +1444,8 @@ textarea {
   color: var(--muted);
   text-align: left;
   vertical-align: top;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .readme-body th {
@@ -1683,6 +1757,20 @@ textarea {
   .blog-article-shell {
     grid-template-columns: 1fr;
     gap: 1.2rem;
+  }
+
+  .readme-body pre,
+  .readme-body table {
+    max-width: 100%;
+  }
+
+  .readme-shell.blog-article-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .readme-shell .blog-article-rail {
+    order: -1;
   }
 
   .blog-article-rail {

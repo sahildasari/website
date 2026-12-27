@@ -16,10 +16,9 @@
 // that actually documents the build. If a demo goes down, drop the `link` or
 // pull the project.
 //
-// `cover` is the picture that fades in behind a project card on hover. Prefer a
-// local file under public/projects/ when one exists; otherwise a GitHub image
-// from the project's README. Projects without a cover use a clean placeholder.
-// Optional `readme` is local markdown; otherwise the page fetches the repo README.
+// `cover` is the picture that fades in behind a project row on hover. Files live
+// under public/projects/. Projects without a cover use a clean placeholder.
+// README pages use the snapshot in src/data/readmes/, refreshed at build time.
 export const projectCategories = [
   { label: 'All', key: 'all' },
   { label: 'Hardware', key: 'hardware' },
@@ -47,8 +46,7 @@ export const projects = [
     description:
       '5-key macropad with a rotary encoder and an oled. pcb in kicad, case in onshape, qmk firmware. built and working.',
     repoUrl: 'https://github.com/sahildasari/Pokemon-Hackpad',
-    cover:
-      'https://raw.githubusercontent.com/sahildasari/Pokemon-Hackpad/HEAD/assets/hackpad_build.jpeg',
+    cover: '/projects/pokemon-hackpad.jpg',
     hackatime: ['Pokemon Hackpad Phantom'],
     link: 'https://sahildasari.github.io/Pokemon-Hackpad/',
     linkLabel: 'see it',
@@ -60,7 +58,7 @@ export const projects = [
     description:
       'the arduino shape, but with an rp2040 inside. 16mb flash, usb-c, swd header, every gpio broken out.',
     repoUrl: 'https://github.com/sahildasari/Pokemon-Devboard',
-    cover: 'https://github.com/user-attachments/assets/298cd4e4-e34d-43fa-a4a7-8d023f51e578',
+    cover: '/projects/pokemon-devboard.jpg',
     hackatime: ['The-Pikachu-Devboard'],
     link: kicanvas('Pokemon-Devboard/tree/main/PCB_DESIGN'),
     linkLabel: 'view pcb',
@@ -82,6 +80,7 @@ export const projects = [
     building: true,
     description: 'a devboard with sensors built right onto the board.',
     repoUrl: 'https://github.com/sahildasari/PolySense',
+    cover: '/projects/polysense.jpg',
     link: kicanvas('PolySense'),
     linkLabel: 'view pcb',
     pcb: ['PolySense.kicad_pcb', 'PolySense.kicad_sch'],
@@ -103,6 +102,7 @@ export const projects = [
     description:
       'a full mechanical keyboard on an rp2040 with cherry mx switches, an oled, and rgb. schematic is done, pcb routing is underway.',
     repoUrl: 'https://github.com/sahildasari/keystone',
+    cover: '/projects/keystone.jpg',
     link: kicanvas('keystone'),
     linkLabel: 'view pcb',
     pcb: ['keystone.kicad_pcb', 'keystone.kicad_sch'],
@@ -115,7 +115,7 @@ export const projects = [
     description:
       'flight controller on an stm32f722 with a bmp390 barometer, imu, sd card, and lipo charging. charizard art etched into the copper.',
     repoUrl: 'https://github.com/sahildasari/The-Flying-Charizard',
-    cover: 'https://github.com/user-attachments/assets/c17d0629-d628-4ca1-aa61-8ae5192a36dd',
+    cover: '/projects/the-flying-charizard.jpg',
     link: kicanvas('The-Flying-Charizard/tree/main/hardware'),
     linkLabel: 'view pcb',
     pcb: ['hardware/The Flying Charizard.kicad_pcb', 'hardware/The Flying Charizard.kicad_sch'],
@@ -127,7 +127,7 @@ export const projects = [
     description:
       'a christmas tree shaped hacker card for hack club advent. the candy cane fill comes out gold with an enig finish.',
     repoUrl: 'https://github.com/sahildasari/SantaCard',
-    cover: 'https://github.com/user-attachments/assets/ff7f0d99-f18e-43c5-b7bc-891c685c3700',
+    cover: '/projects/santa-card.jpg',
     link: kicanvas('SantaCard'),
     linkLabel: 'view pcb',
     pcb: ['SantaCard.kicad_pcb', 'SantaCard.kicad_sch'],
@@ -139,7 +139,7 @@ export const projects = [
     description:
       'the chrome dino game on an esp32, a 16x2 lcd, and one button. wired on a breadboard.',
     repoUrl: 'https://github.com/sahildasari/dino_game',
-    cover: 'https://github.com/user-attachments/assets/a32c7244-2afe-4842-a9b4-6be520ea2033',
+    cover: '/projects/dino-game.jpg',
     link: 'https://cdn.hackclub.com/01a156c1-c090-7db8-8c1f-4b98d3bdbec0/dino%20game%20demo.mov',
     linkLabel: 'video',
   },
@@ -150,7 +150,7 @@ export const projects = [
     description:
       'a poké ball christmas ornament with 8 leds chasing around it, driven by a 555 timer and a 4017 counter. no microcontroller.',
     repoUrl: 'https://github.com/sahildasari/poke-ornament',
-    cover: 'https://github.com/user-attachments/assets/b6f34a57-f5ea-4bfb-b7a3-e4482657fb24',
+    cover: '/projects/poke-ornament.jpg',
     link: kicanvas('poke-ornament'),
     linkLabel: 'view pcb',
     pcb: ['poke-ornament.kicad_pcb', 'poke-ornament.kicad_sch'],
@@ -162,6 +162,7 @@ export const projects = [
     description:
       'a great ball shaped usb hub. usb-c in, usb-a out, gerbers and pick-and-place ready to order.',
     repoUrl: 'https://github.com/sahildasari/Pokemon-USB-Hub',
+    cover: '/projects/pokemon-usb-hub.jpg',
   },
   {
     slug: 'retro-gas-pump',
@@ -169,7 +170,7 @@ export const projects = [
     category: 'hardware',
     description: 'a little pcb shaped like an old gas pump. gerbers, bom, and schematic included.',
     repoUrl: 'https://github.com/sahildasari/retro-gas-pump',
-    cover: 'https://github.com/user-attachments/assets/02ebffb0-d018-4a69-aee9-9bb65edcdc92',
+    cover: '/projects/retro-gas-pump.jpg',
   },
   {
     slug: 'engineering-cad',
@@ -178,7 +179,7 @@ export const projects = [
     description:
       'caster wheel and sign post assemblies modeled in onshape while practicing for the engineering cad event.',
     repoUrl: 'https://github.com/sahildasari/Test-1-2-Engineering-Cad',
-    cover: 'https://github.com/user-attachments/assets/28170f0d-016a-4cd2-ad1e-f0dfd732d8dd',
+    cover: '/projects/engineering-cad.jpg',
     hackatime: ['caster wheel', 'Small Sign Post'],
     link: 'https://cad.onshape.com/documents/15546124fb0415551d507463/w/7b8547bb61835b9a8b5694c2/e/f76a422f916789b7afd08901',
     linkLabel: 'onshape',
@@ -193,7 +194,7 @@ export const projects = [
     description:
       'chess in godot 4 with every rule in, from en passant to the fifty move rule. play the computer, a friend online with a room code, or someone next to you.',
     repoUrl: 'https://github.com/sahildasari/GodotChess',
-    cover: 'https://raw.githubusercontent.com/sahildasari/GodotChess/HEAD/docs/game.png',
+    cover: '/projects/godotchess.jpg',
     hackatime: ['chess king♟️👑', 'CursedChess', 'sahilchess'],
     embed: { upload: 21768161, width: 900, height: 900 },
     link: 'https://sahilchess.itch.io/godot-chess',
@@ -206,6 +207,7 @@ export const projects = [
     description:
       'my first real game. a platformer through fruit levels with slimes patrolling and power-ups to grab.',
     repoUrl: 'https://github.com/sahildasari/Fruity-Frenzy',
+    cover: '/projects/fruity-frenzy.jpg',
     hackatime: ['awesome-game'],
     link: 'https://sahilchess.itch.io/fruity-frenzy',
     linkLabel: 'play',
@@ -218,7 +220,7 @@ export const projects = [
     description:
       'flappy bird, but you are santa. mostly an excuse to learn tweens and canvas layers in godot.',
     repoUrl: 'https://github.com/sahildasari/santas-sleigh-ride',
-    cover: 'https://github.com/user-attachments/assets/a7f4fc8c-998c-4789-b179-d6aa555cdbac',
+    cover: '/projects/santas-sleigh-ride.jpg',
     link: 'https://sahilchess.itch.io/santas-sleigh-ride',
     linkLabel: 'play',
     // Square: the game letterboxes itself inside itch.io's wider frame.
@@ -230,7 +232,7 @@ export const projects = [
     category: 'games',
     description: 'whack-a-mole, except it is stelle popping up. one key to play, made for onekey.',
     repoUrl: 'https://github.com/sahildasari/WhackAStelle',
-    cover: 'https://github.com/user-attachments/assets/bee6d991-5273-4734-852a-1769dcff8c34',
+    cover: '/projects/whack-a-stelle.jpg',
     hackatime: ['onekey project 1'],
     link: 'https://sahilchess.itch.io/whack-a-stelle',
     linkLabel: 'play',
@@ -256,6 +258,7 @@ export const projects = [
     description:
       'your group chat\'s year, itemized. drop in a whatsapp, instagram, groupme, or telegram export and see who yapped the most. runs entirely in your browser.',
     repoUrl: 'https://github.com/sahildasari/receipts',
+    cover: '/projects/receipts.jpg',
     link: 'https://receipts-rust-three.vercel.app',
     linkLabel: 'try',
   },
@@ -275,7 +278,7 @@ export const projects = [
     description:
       'a pokémon desktop in the browser with draggable windows, a live clock, and a team tracker app. plain html, css, and js.',
     repoUrl: 'https://github.com/sahildasari/Pokemon-Web-OS',
-    cover: 'https://github.com/user-attachments/assets/0417697c-575a-4d76-8c48-396f7e3a3df8',
+    cover: '/projects/pokemon-web-os.jpg',
     hackatime: ['Pokemon-Web-S'],
     link: 'https://sahildasari.github.io/Pokemon-Web-OS/',
     linkLabel: 'open',
@@ -287,6 +290,7 @@ export const projects = [
     description:
       'a bookmarklet that turns any page into a season. every word becomes emoji and every image gets swapped.',
     repoUrl: 'https://github.com/sahildasari/hacklet',
+    cover: '/projects/hacklet.jpg',
     link: 'https://hacklet.hackclub.com/',
     linkLabel: 'try',
   },
@@ -296,6 +300,7 @@ export const projects = [
     category: 'web',
     description: 'the brand guide for boba bash, a hack club × boba drops meetup for teens.',
     repoUrl: 'https://github.com/sahildasari/boba-bash-brand',
+    cover: '/projects/boba-bash.jpg',
     link: 'https://boba-bash-brand.vercel.app',
     linkLabel: 'open',
   },
@@ -305,7 +310,7 @@ export const projects = [
     category: 'web',
     description: 'see how fast you can click. tracks your stats over time.',
     repoUrl: 'https://github.com/sahildasari/cps-test',
-    cover: 'https://github.com/user-attachments/assets/4d66f483-d2dd-45f9-a7ac-b645d6ba4d57',
+    cover: '/projects/cps-test.jpg',
     link: 'https://cps-test-rust.vercel.app/',
     linkLabel: 'try',
   },
@@ -315,7 +320,7 @@ export const projects = [
     category: 'web',
     description: 'wait for green, click, get your time in ms. click early and it counts against you.',
     repoUrl: 'https://github.com/sahildasari/reaction-test',
-    cover: 'https://github.com/user-attachments/assets/e20b7ae6-23c2-4332-998f-a1cff1395f53',
+    cover: '/projects/reaction-test.jpg',
     link: 'https://sahildasari.github.io/reaction-test/',
     linkLabel: 'try',
   },
@@ -328,7 +333,7 @@ export const projects = [
     description:
       'an agent-first ai ide. open a folder, chat with an ai that edits your code, and switch biomes (frc, godot, general) to give it the right tools. in beta.',
     repoUrl: 'https://github.com/sahildasari/locker',
-    cover: 'https://raw.githubusercontent.com/sahildasari/locker/HEAD/docs/images/locker-godot.png',
+    cover: '/projects/locker.jpg',
     link: 'https://github.com/sahildasari/locker/releases',
     linkLabel: 'download',
   },
@@ -370,6 +375,7 @@ export const projects = [
     description:
       'a prototype for the step between what someone means and what gets said out loud. made for the new york academy of sciences.',
     repoUrl: 'https://github.com/sahildasari/brainbytes',
+    cover: '/projects/brainbytes.jpg',
   },
   {
     slug: 'usaco-prep-tracker',
@@ -402,4 +408,13 @@ export function getFeaturedProjects() {
 
 export function getBuildingProjects() {
   return projects.filter((project) => project.building)
+}
+
+export function getAdjacentProjects(slug) {
+  const index = projects.findIndex((project) => project.slug === slug)
+  if (index < 0) return { previous: null, next: null }
+  return {
+    previous: projects[index - 1] ?? null,
+    next: projects[index + 1] ?? null,
+  }
 }

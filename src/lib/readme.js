@@ -1,4 +1,5 @@
 import { marked } from 'marked'
+import { getBundledReadme } from '../data/readmeSnapshots'
 
 const VIDEO_EXT = /\.(mp4|webm|ogg|mov)(\?|#|$)/i
 const ALLOWED_TAGS = new Set([
@@ -51,7 +52,9 @@ const ALLOWED_ATTRS = new Set([
   'href',
   'id',
   'loading',
+  'playsinline',
   'poster',
+  'preload',
   'rel',
   'rowspan',
   'src',
@@ -100,6 +103,16 @@ function headingId(text) {
     .replace(/^-|-$/g, '')
 }
 
+function createHeadingIds() {
+  const seen = new Map()
+  return (text) => {
+    const base = headingId(text) || 'section'
+    const count = (seen.get(base) ?? 0) + 1
+    seen.set(base, count)
+    return count === 1 ? base : `${base}-${count}`
+  }
+}
+
 function escapeHtml(value = '') {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -108,12 +121,20 @@ function escapeHtml(value = '') {
     .replace(/"/g, '&quot;')
 }
 
+function normalizeText(value = '') {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
 function renderMarkdown(markdown, project) {
   const { rawBase, blobBase } = repoParts(project.repoUrl)
   const renderer = new marked.Renderer()
+  const nextId = createHeadingIds()
 
   renderer.heading = function heading({ tokens, depth, text }) {
-    const id = headingId(text)
+    const id = nextId(text)
     const body = this.parser.parseInline(tokens)
     return `<h${depth} id="${escapeHtml(id)}">${body}</h${depth}>`
   }
@@ -129,7 +150,7 @@ function renderMarkdown(markdown, project) {
     const body = this.parser.parseInline(tokens)
     const titleAttr = title ? ` title="${escapeHtml(title)}"` : ''
     if (VIDEO_EXT.test(url)) {
-      return `<video controls preload="metadata" src="${escapeHtml(url)}">${body}</video>`
+      return `<video controls playsinline preload="metadata" src="${escapeHtml(url)}">${body}</video>`
     }
     const external = /^https?:/i.test(url)
     const extra = external ? ' rel="noreferrer" target="_blank"' : ''
@@ -141,8 +162,8 @@ function renderMarkdown(markdown, project) {
 
 function sanitizeNode(node) {
   for (const child of [...node.childNodes]) {
-    if (child.nodeType === Node.TEXT_NODE) continue
-    if (child.nodeType !== Node.ELEMENT_NODE) {
+    if (child.nodeType === 3) continue
+    if (child.nodeType !== 1) {
       child.remove()
       continue
     }
@@ -155,7 +176,7 @@ function sanitizeNode(node) {
         const unwrapped = [...child.childNodes]
         child.replaceWith(...unwrapped)
         for (const nested of unwrapped) {
-          if (nested.nodeType === Node.ELEMENT_NODE) sanitizeNode(nested.parentNode ?? node)
+          if (nested.nodeType === 1) sanitizeNode(nested.parentNode ?? node)
         }
       }
       continue
@@ -175,6 +196,12 @@ function sanitizeNode(node) {
     if (tag === 'a' && child.getAttribute('href')?.startsWith('http')) {
       child.setAttribute('rel', 'noreferrer')
       child.setAttribute('target', '_blank')
+    }
+
+    if (tag === 'video') {
+      child.setAttribute('controls', '')
+      child.setAttribute('playsinline', '')
+      child.setAttribute('preload', 'metadata')
     }
 
     if (tag === 'input') {
@@ -199,9 +226,44 @@ function rewriteReadmeUrls(root, project) {
   }
 }
 
-function dropDuplicateTitle(root) {
-  // The page already shows the project name as its title.
+function similarIntro(intro, description) {
+  if (!intro || !description) return false
+  if (intro.includes(description) || description.includes(intro)) return true
+
+  const left = new Set(intro.split(' ').filter((word) => word.length > 2))
+  const right = new Set(description.split(' ').filter((word) => word.length > 2))
+  if (left.size === 0 || right.size === 0) return false
+
+  let shared = 0
+  for (const word of left) if (right.has(word)) shared += 1
+  const overlap = shared / Math.min(left.size, right.size)
+  // Only drop a short restatement. A longer opening paragraph still adds detail.
+  return overlap >= 0.7 && left.size <= right.size * 1.25
+}
+
+function dropDuplicateChrome(root, project) {
+  // The page already shows the project name and the short site description.
   root.querySelector('h1')?.remove()
+
+  const firstParagraph = root.querySelector('p')
+  if (!firstParagraph || !project?.description) return
+
+  const intro = normalizeText(firstParagraph.textContent)
+  const description = normalizeText(project.description)
+  if (similarIntro(intro, description)) firstParagraph.remove()
+}
+
+function dropEmptyTableRows(root) {
+  for (const row of [...root.querySelectorAll('tr')]) {
+    const cells = [...row.children]
+    if (cells.length > 0 && cells.every((cell) => !cell.textContent.trim())) {
+      row.remove()
+    }
+  }
+
+  for (const table of [...root.querySelectorAll('table')]) {
+    if (!table.textContent.trim()) table.remove()
+  }
 }
 
 export function sanitizeReadmeHtml(html, project) {
@@ -214,14 +276,16 @@ export function sanitizeReadmeHtml(html, project) {
   sanitizeNode(root)
   if (project) {
     rewriteReadmeUrls(root, project)
-    dropDuplicateTitle(root)
+    dropDuplicateChrome(root, project)
   }
+  dropEmptyTableRows(root)
 
   for (const anchor of [...root.querySelectorAll('a[href]')]) {
     const href = anchor.getAttribute('href') ?? ''
     if (!VIDEO_EXT.test(href) || anchor.querySelector('img, video')) continue
     const video = doc.createElement('video')
     video.setAttribute('controls', '')
+    video.setAttribute('playsinline', '')
     video.setAttribute('preload', 'metadata')
     video.setAttribute('src', href)
     video.textContent = anchor.textContent
@@ -233,6 +297,35 @@ export function sanitizeReadmeHtml(html, project) {
 
 export function renderReadmeHtml(markdown, project) {
   return sanitizeReadmeHtml(renderMarkdown(markdown, project), project)
+}
+
+// The ## and ### headings of a README, with the same ids the renderer assigns.
+export function getReadmeOutline(markdown) {
+  const outline = []
+  const nextId = createHeadingIds()
+
+  for (const line of markdown.split('\n')) {
+    const match = line.trim().match(/^(#{1,3})\s+(.*)$/)
+    if (!match) continue
+    const text = match[2].replace(/#+\s*$/, '').trim()
+    const id = nextId(text)
+    if (match[1].length === 1) continue
+
+    const heading = { id, text }
+    if (match[1].length === 2) {
+      outline.push({ ...heading, children: [] })
+    } else {
+      outline.at(-1)?.children.push(heading)
+    }
+  }
+
+  return outline
+}
+
+export function getInitialReadme(project) {
+  if (project.readme) return { markdown: project.readme, source: 'local' }
+  const bundled = getBundledReadme(project.slug)
+  return bundled ? { markdown: bundled, source: 'snapshot' } : null
 }
 
 export async function fetchProjectReadme(project) {

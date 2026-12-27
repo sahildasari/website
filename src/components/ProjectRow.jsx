@@ -57,6 +57,14 @@ export default function ProjectRow({ project, commit, hours, tag, updated, ...it
             <a className="project-expand" href={readmeHref}>
               expand
             </a>
+            <a
+              className="project-repo"
+              href={project.repoUrl}
+              rel="noreferrer"
+              target="_blank"
+            >
+              repo
+            </a>
             {project.link ? (
               <a
                 aria-label={`${demoLabel}: ${project.title}`}

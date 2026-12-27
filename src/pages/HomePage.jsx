@@ -1,5 +1,6 @@
 import PageHeader from '../components/PageHeader'
 import ProjectRow from '../components/ProjectRow'
+import { blogEntries } from '../data/blogPages'
 import { homePageData, homeSections } from '../data/pages/home'
 import { getBuildingProjects, getFeaturedProjects } from '../data/pages/projects'
 import { useLatestCommits, useRepoActivity } from '../lib/github'
@@ -72,10 +73,12 @@ export default function HomePage() {
           </p>
         </section>
 
-        <section className="home-column">
-          <h2 className="section-label">{homeSections.writing.label}</h2>
-          <p className="section-note">{homeSections.writing.note}</p>
-        </section>
+        {blogEntries.length > 0 ? (
+          <section className="home-column">
+            <h2 className="section-label">{homeSections.writing.label}</h2>
+            <p className="section-note">{homeSections.writing.note}</p>
+          </section>
+        ) : null}
       </div>
     </div>
   )

@@ -30,6 +30,12 @@ function formatAge(pushedAt) {
   return `pushed ${Math.floor(days / 365)}y ago`
 }
 
+// Backup commits, merges, and one-line chores are skipped so the home page
+// shows the last change that actually describes the work.
+function isNoisyCommit(line) {
+  return /^(WIP: auto-commit|Merge |Update README\.md$|silky$)/i.test(line)
+}
+
 // The newest commit message on each in-progress project, one request per repo.
 // Automatic backup commits and merges are skipped in favor of the last real one.
 const useCommits = createSessionData(
@@ -38,12 +44,12 @@ const useCommits = createSessionData(
     const entries = await Promise.all(
       getBuildingProjects().map(async (project) => {
         const repo = project.repoUrl.split('github.com/')[1]
-        const response = await fetch(`https://api.github.com/repos/${repo}/commits?per_page=5`)
+        const response = await fetch(`https://api.github.com/repos/${repo}/commits?per_page=10`)
         if (!response.ok) return null
 
         const message = (await response.json())
-          .map((entry) => entry.commit.message.split('\n')[0])
-          .find((line) => !/^(WIP: auto-commit|Merge )/.test(line))
+          .map((entry) => entry.commit.message.split('\n')[0].trim())
+          .find((line) => line && !isNoisyCommit(line))
         return message ? [project.slug, message] : null
       }),
     )
