@@ -52,6 +52,17 @@ export const projects = [
     linkLabel: 'see it',
   },
   {
+    slug: 'locker',
+    title: 'Locker',
+    category: 'tools',
+    description:
+      'an agent-first ai ide. open a folder, chat with an ai that edits your code, and switch biomes (frc, godot, general) to give it the right tools. in beta.',
+    repoUrl: 'https://github.com/sahildasari/locker',
+    cover: '/projects/locker.jpg',
+    link: 'https://github.com/sahildasari/locker/releases',
+    linkLabel: 'download',
+  },
+  {
     slug: 'pokemon-devboard',
     title: 'Pokemon Devboard',
     category: 'hardware',
@@ -326,17 +337,6 @@ export const projects = [
   },
 
   // ---- tools ----
-  {
-    slug: 'locker',
-    title: 'Locker',
-    category: 'tools',
-    description:
-      'an agent-first ai ide. open a folder, chat with an ai that edits your code, and switch biomes (frc, godot, general) to give it the right tools. in beta.',
-    repoUrl: 'https://github.com/sahildasari/locker',
-    cover: '/projects/locker.jpg',
-    link: 'https://github.com/sahildasari/locker/releases',
-    linkLabel: 'download',
-  },
   {
     slug: 'mettle',
     title: 'Mettle',
