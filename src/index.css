@@ -279,12 +279,16 @@ textarea {
   border-top: 0;
 }
 
-/* Home columns are narrow: only the demo button sits beside the text,
-   and the last-push note drops to its own line underneath. */
+/* Home columns are narrow: the description keeps the full width, and
+   expand/demo sit on the tag line underneath. */
 .home-column .project-row {
   display: grid;
   grid-template-columns: 1fr auto;
-  row-gap: 0.3rem;
+  row-gap: 0.35rem;
+}
+
+.home-column .project-main {
+  grid-column: 1 / -1;
 }
 
 .home-column .project-side {
@@ -292,12 +296,16 @@ textarea {
 }
 
 .home-column .project-tag {
-  grid-area: 2 / 1 / auto / -1;
+  grid-column: 1;
 }
 
-.home-column .project-demo {
-  align-self: start;
-  margin: 0.2rem 0 0 1.25rem;
+.home-column .project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  grid-column: 2;
+  align-self: center;
 }
 
 /* Motto stays pinned to the bottom of the screen while the page scrolls behind it. */
@@ -786,12 +794,34 @@ textarea {
   border-bottom-color: var(--accent);
 }
 
-/* Projects list — text rows, not cards. */
+/* Projects list — the original horizontal rows. */
 .project-list {
   margin: 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line);
+}
+
+.project-expand {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: 'Google Sans Code', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.project-expand:hover,
+.project-expand:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
 }
 
 /* Rows stay hidden until revealed, then rise in one after another. */
@@ -805,20 +835,142 @@ textarea {
 }
 
 .project-row {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1.25rem;
-  padding: 0.95rem 0.15rem;
+  overflow: hidden;
+  padding: 0.95rem 0.55rem;
   border-bottom: 1px solid var(--line);
+  translate: 0 0;
+  transition: translate 0.28s ease, box-shadow 0.28s ease;
 }
 
-.project-row:hover {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 7%, transparent),
-    transparent 70%
-  );
+.project-row-media,
+.project-row-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.project-row-media {
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+
+.project-row-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-row-fallback {
+  display: grid;
+  place-items: center end;
+  width: 100%;
+  height: 100%;
+  padding-right: 1.2rem;
+  color: color-mix(in srgb, var(--accent) 45%, transparent);
+  font-family: 'Sixtyfour Convergence', cursive;
+  font-size: 3.4rem;
+  background:
+    radial-gradient(circle at 88% 20%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 42%),
+    color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+
+.project-row-scrim {
+  opacity: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 4, 2, 0.88) 0%,
+      rgba(7, 4, 2, 0.72) 58%,
+      rgba(7, 4, 2, 0.5) 100%
+    );
+  transition: opacity 0.35s ease;
+}
+
+.project-row .project-main,
+.project-row .project-side {
+  position: relative;
+  z-index: 1;
+}
+
+.project-row:hover,
+.project-row:focus-within {
+  z-index: 1;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  translate: 0 -4px;
+}
+
+.project-row:hover .project-row-media,
+.project-row:focus-within .project-row-media {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.project-row:hover .project-row-scrim,
+.project-row:focus-within .project-row-scrim {
+  opacity: 1;
+}
+
+.project-row:hover .link-title,
+.project-row:focus-within .link-title,
+.project-row:hover .link-desc,
+.project-row:focus-within .link-desc,
+.project-row:hover .project-commit,
+.project-row:focus-within .project-commit,
+.project-row:hover .project-tag,
+.project-row:focus-within .project-tag,
+.project-row:hover .project-hours,
+.project-row:focus-within .project-hours,
+.project-row:hover .link-arrow,
+.project-row:focus-within .link-arrow {
+  color: #f7f1e8;
+}
+
+.project-row:hover .link-desc,
+.project-row:focus-within .link-desc {
+  color: rgba(247, 241, 232, 0.86);
+}
+
+.project-row:hover .project-tag,
+.project-row:focus-within .project-tag,
+.project-row:hover .project-commit,
+.project-row:focus-within .project-commit {
+  color: rgba(247, 241, 232, 0.7);
+}
+
+.project-row:hover .project-hours,
+.project-row:focus-within .project-hours {
+  border-color: rgba(247, 241, 232, 0.28);
+}
+
+.project-row:hover .project-expand,
+.project-row:focus-within .project-expand,
+.project-row:hover .project-demo,
+.project-row:focus-within .project-demo {
+  border-color: rgba(247, 241, 232, 0.7);
+  color: #f7f1e8;
+}
+
+.project-row:hover .project-expand:hover,
+.project-row:hover .project-demo:hover,
+.project-row:focus-within .project-expand:focus-visible,
+.project-row:focus-within .project-demo:focus-visible {
+  background: #f7f1e8;
+  border-color: #f7f1e8;
+  color: #1c1712;
+}
+
+@media (hover: none) {
+  .project-row:hover,
+  .project-row:focus-within {
+    translate: 0 0;
+  }
 }
 
 .project-main {
@@ -840,6 +992,13 @@ textarea {
   gap: 0.3rem;
   flex: 0 0 auto;
   padding-top: 0.2rem;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
 }
 
 .project-tag {
@@ -1142,6 +1301,103 @@ textarea {
 .blog-article-body h2:target,
 .blog-article-body h3:target {
   color: var(--accent-bright);
+}
+
+.readme-back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.4rem;
+  margin: 0 0 1.2rem;
+}
+
+.readme-status {
+  margin-top: 1.2rem;
+}
+
+.readme-body h1,
+.readme-body h2,
+.readme-body h3,
+.readme-body h4 {
+  margin: 2.2rem 0 0.9rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 2rem;
+}
+
+.readme-body h1 {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+}
+
+.readme-body img,
+.readme-body video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 8px;
+}
+
+.readme-body pre {
+  overflow-x: auto;
+  margin: 0 0 1.2rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg));
+}
+
+.readme-body code {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 0.86em;
+}
+
+.readme-body :not(pre) > code {
+  padding: 0.08rem 0.32rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.readme-body table {
+  display: block;
+  width: 100%;
+  margin: 0 0 1.3rem;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.readme-body th,
+.readme-body td {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  text-align: left;
+  vertical-align: top;
+}
+
+.readme-body th {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.readme-body hr {
+  margin: 1.8rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.readme-body details {
+  margin: 0.8rem 0 1.2rem;
+}
+
+.readme-body summary {
+  cursor: pointer;
+  color: var(--text);
+}
+
+.readme-body ol {
+  margin: 0.6rem 0 1.3rem;
+  padding-left: 1.2rem;
+  color: var(--muted);
 }
 
 /* Command bar: opened with / or ctrl+k. */

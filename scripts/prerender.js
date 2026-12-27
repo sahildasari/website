@@ -11,7 +11,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createServer } from 'vite'
-import { routes, site, getPostMeta, getDemoMeta } from '../src/data/pages/metadata.js'
+import { routes, site, getPostMeta, getDemoMeta, getProjectMeta } from '../src/data/pages/metadata.js'
 import {
   demoPath,
   projects,
@@ -120,6 +120,12 @@ function jsonLd(routeKey, meta) {
       headline: meta.post.title,
       author: { '@id': personId },
       datePublished: new Date(meta.post.date).toISOString().slice(0, 10),
+    })
+  } else if (routeKey === 'project-readme' && meta.project) {
+    graph.push({
+      '@type': 'WebPage',
+      ...page,
+      mainEntity: projectNode(meta.project),
     })
   } else {
     graph.push({ '@type': 'WebPage', ...page })
@@ -283,6 +289,9 @@ export default function prerender() {
         // /home is a duplicate of / and points its canonical there.
         { file: 'home.html', routeKey: 'home', meta: routes.home, inSitemap: false },
         { file: 'projects.html', routeKey: 'projects', meta: routes.projects },
+        // Needed once project README pages live in dist/projects/<slug>.html:
+        // GitHub Pages then treats /projects as a folder and looks for index.html.
+        { file: 'projects/index.html', routeKey: 'projects', meta: routes.projects, inSitemap: false },
         { file: 'about.html', routeKey: 'about', meta: routes.about },
         { file: 'find-me.html', routeKey: 'find-me', meta: routes['find-me'] },
         { file: 'terminal.html', routeKey: 'terminal', meta: routes.terminal },
@@ -300,6 +309,11 @@ export default function prerender() {
             routeKey: path.split('/')[1],
             meta: getDemoMeta(path),
           })),
+        ...projects.map((project) => ({
+          file: `projects/${project.slug}.html`,
+          routeKey: 'project-readme',
+          meta: getProjectMeta(project.slug),
+        })),
       ]
 
       // A short-lived Vite server compiles the JSX so Node can render the pages.

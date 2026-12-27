@@ -30,11 +30,12 @@ scripts/
 
 `npm run build` also runs `scripts/prerender.js`, which writes a static HTML file per route (`projects.html`, `about.html`, ...) with its own title, description, canonical URL, and JSON-LD. The page content in those files is rendered from the same React components the browser runs, so search engines and AI agents see real content without running JavaScript and the two can't drift apart. It also generates `sitemap.xml`, `llms.txt`, and `llms-full.txt` from `src/data/`. Per-route titles and descriptions live in `src/data/pages/metadata.js`.
 
-The site uses client-side path routes such as `/home`, `/projects`, `/terminal`, `/play/<slug>`, `/pcb/<slug>`, and `/blog/<slug>`. `src/App.jsx` maps those paths to page components, and any link that starts with `/` changes the page without a reload. Keep content in `src/data/` and presentation/layout in `src/pages/` or `src/components/`.
+The site uses client-side path routes such as `/home`, `/projects`, `/projects/<slug>`, `/terminal`, `/play/<slug>`, `/pcb/<slug>`, and `/blog/<slug>`. `src/App.jsx` maps those paths to page components, and any link that starts with `/` changes the page without a reload. Keep content in `src/data/` and presentation/layout in `src/pages/` or `src/components/`.
 
 ## Features
 
 - **Command bar**: press `/` or `Ctrl+K` (or the `cmd: /` button in the nav) and it lists the commands: `ssh`, `ls`, `play`, `view pcb`, `try`, `repo`, `open`, `mail`, `theme`, and `season`. Pick one to see what it can take, or just type, for example `ssh projects`, `play chess`, or `ls hardware`. The commands are built from the same data as the pages in `src/components/CommandBar.jsx`.
+- **Project rows**: projects stay in the original horizontal list. Hover or focus lifts a row and fades in its cover picture, with an expand button that opens `/projects/<slug>`. That page renders the repo README (or a local `readme` markdown string on the project) with headings, code, images, and video. Cover pictures live on the project as `cover`; projects without one use a lettered placeholder.
 - **Shareable project sections**: the open tab on the projects page lives in the URL, such as `/projects?tab=hardware`.
 - **Last push dates**: project rows show "pushed 2d ago" from one request to the public GitHub API (`src/lib/github.js`). If GitHub can't be reached, the notes are simply left out.
 - **Hackatime hours**: project rows show a "56h logged" badge and the home page shows the all-time total and streak, from one request to Hackatime's public stats (`src/lib/hackatime.js`). Time is matched to a project by its repo name; other names it was tracked under go in that project's `hackatime` list in `src/data/pages/projects.js`. Projects with under an hour logged show no badge.
@@ -48,7 +49,7 @@ The site uses client-side path routes such as `/home`, `/projects`, `/terminal`,
 
 ## Page Data
 
-Files in `src/data/pages/` hold the content for the main pages. For example, edit `home.js` for the home-page title and description, `projects.js` for project rows and category tabs, and `about.js` for About-page sections. `navigation.js` controls the primary navigation links, and `metadata.js` controls browser tab titles.
+Files in `src/data/pages/` hold the content for the main pages. For example, edit `home.js` for the home-page title and description, `projects.js` for project rows, cover pictures, and category tabs, and `about.js` for About-page sections. `navigation.js` controls the primary navigation links, and `metadata.js` controls browser tab titles. A project can set `cover` to an image URL and `readme` to local markdown; otherwise the README page fetches the GitHub repo README.
 
 ## Blog
 

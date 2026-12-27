@@ -82,6 +82,7 @@ export default function DemoPage({ page, slug }) {
             {project.embed ? 'open on itch.io' : 'open in kicanvas'} ↗
           </a>
           <a href={project.repoUrl} rel="noreferrer" target="_blank">source ↗</a>
+          <a href={`/projects/${project.slug}`}>readme</a>
           <a href={`/projects?tab=${project.category}`}>← all {project.category}</a>
         </p>
       </section>
