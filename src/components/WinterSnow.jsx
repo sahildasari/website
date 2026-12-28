@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 const COLUMN = 4
-const PUSH_RADIUS = 190
+const PUSH_RADIUS = 128
 const GROUND_MAX = 34
 const BALL_MAX = 28
 
@@ -241,15 +241,15 @@ export default function WinterSnow() {
       const pointerSpeed = Math.hypot(pointer.vx, pointer.vy)
       ctx.clearRect(0, 0, width, height)
 
-      if (pointer.seen && pointer.y > height - GROUND_MAX - 24 && pointerSpeed > 24) {
-        brush(pointer.x, Math.min(6.2, pointerSpeed * 0.005))
+      if (pointer.seen && pointer.y > height - GROUND_MAX - 24 && pointerSpeed > 72) {
+        brush(pointer.x, Math.min(3.6, pointerSpeed * 0.0026))
       }
 
       const overGround = pointer.seen && pointer.y > height - GROUND_MAX - 28
       const rolling =
         overGround &&
-        pointerSpeed > 24 &&
-        pointerSpeed < 560 &&
+        pointerSpeed > 46 &&
+        pointerSpeed < 420 &&
         Math.abs(pointer.vx) > Math.abs(pointer.vy) * 1.1
 
       if (rolling) {
@@ -277,7 +277,8 @@ export default function WinterSnow() {
         if (ball.y > height + 40 || ball.x < -40 || ball.x > width + 40) ball = null
       }
 
-      const damp = Math.exp(-2.15 * dt)
+      const damp = Math.exp(-3.15 * dt)
+      const moving = pointerSpeed > 32
       for (const flake of flakes) {
         flake.phase += dt * (0.65 + flake.depth * 0.5)
         flake.angle += flake.spin * dt
@@ -288,16 +289,17 @@ export default function WinterSnow() {
           const dist = Math.hypot(dx, dy)
           if (dist < PUSH_RADIUS && dist > 0.2) {
             const falloff = (1 - dist / PUSH_RADIUS) ** 2
-            // A resting cursor still parts the snow. A swipe carries flakes with it.
-            flake.vx += (dx / dist) * falloff * 1650 * dt
-            flake.vy += (dy / dist) * falloff * 860 * dt
-            flake.vx += pointer.vx * falloff * 8.2 * dt
-            flake.vy += pointer.vy * falloff * 5.6 * dt
+            // A still cursor barely stirs the snow. A swipe nudges nearby flakes aside.
+            const stir = moving ? 1 : 0.22
+            flake.vx += (dx / dist) * falloff * 640 * stir * dt
+            flake.vy += (dy / dist) * falloff * 280 * stir * dt
+            flake.vx += pointer.vx * falloff * 3.15 * dt
+            flake.vy += pointer.vy * falloff * 2.0 * dt
           }
         }
 
-        flake.vx = clamp(flake.vx * damp, -1040, 1040)
-        flake.vy = clamp(flake.vy * damp, -820, 820)
+        flake.vx = clamp(flake.vx * damp, -520, 520)
+        flake.vy = clamp(flake.vy * damp, -340, 340)
 
         flake.x += (wind * (0.35 + flake.depth * 0.4) + Math.sin(flake.phase) * flake.sway + flake.vx) * dt
         flake.y += (flake.speed + flake.vy) * dt
