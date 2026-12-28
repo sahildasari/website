@@ -7,7 +7,7 @@ export const site = {
   url: 'https://sahildasari.dev',
   name: 'Sahil Dasari',
   // Query string so link previews pick up a replaced card instead of a cached one.
-  image: 'https://sahildasari.dev/og.png?v=4',
+  image: 'https://sahildasari.dev/og.png?v=5',
   imageAlt: 'Sahil Dasari, student and hardware maker',
   github: 'https://github.com/sahildasari',
   itch: 'https://sahilchess.itch.io',
