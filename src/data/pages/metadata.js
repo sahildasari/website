@@ -19,7 +19,7 @@ export const routes = {
     path: '/',
     title: 'Sahil Dasari | Home',
     description:
-      'Sahil Dasari is a high school maker from Georgia who designs PCBs, builds robots and games, and ships almost all of it on GitHub.',
+      'Sahil Dasari is a high school maker who designs PCBs, builds robots and games, and ships almost all of it on GitHub.',
   },
   projects: {
     path: '/projects',
@@ -31,12 +31,7 @@ export const routes = {
     path: '/about',
     title: 'Sahil Dasari | About',
     description:
-      'Sahil Dasari: VEX IQ World Championship qualifier and Innovate Award winner, Hack Club builder, and FBLA and Optimist Oratorical speaker from Georgia.',
-  },
-  'find-me': {
-    path: '/find-me',
-    title: 'Sahil Dasari | Find Me',
-    description: 'Reach Sahil Dasari on Hack Club Slack, GitHub, itch.io, or by email.',
+      'Sahil Dasari: VEX IQ World Championship qualifier and Innovate Award winner, Hack Club builder, and FBLA and Optimist Oratorical speaker.',
   },
   terminal: {
     path: '/terminal',

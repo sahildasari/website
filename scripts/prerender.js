@@ -19,7 +19,7 @@ import {
   getBuildingProjects,
 } from '../src/data/pages/projects.js'
 import { aboutPageData } from '../src/data/pages/about.js'
-import { findMePageData } from '../src/data/pages/findMe.js'
+import { contactLinks } from '../src/data/pages/contact.js'
 import { blogEntries } from '../src/data/blogPages/index.js'
 
 const esc = (value = '') =>
@@ -44,7 +44,6 @@ const person = {
   url: `${site.url}/`,
   image: site.image,
   description: routes.home.description,
-  address: { '@type': 'PostalAddress', addressRegion: 'GA', addressCountry: 'US' },
   knowsAbout: [
     'PCB design',
     'KiCad',
@@ -188,8 +187,8 @@ function llmsTxt() {
 
 > ${routes.home.description}
 
-- High school student in Georgia, US.
-- VEX IQ: qualified for the VEX IQ Robotics World Championship and won the Innovate Award there. FRC is next.
+- High school student.
+- VEX IQ: qualified for the VEX IQ Robotics World Championship and won the Innovate Award there. Now on an FRC team.
 - Builds most projects through Hack Club programs (Hackpad, OneKey, Arcade, Advent, Hackcraft).
 - Competes in FBLA speaking events and the Optimist Oratorical contest, placing top 3 at state and national level.
 - Also does Science Olympiad (Engineering CAD) and USACO.
@@ -200,10 +199,9 @@ Currently building: ${getBuildingProjects()
 
 ## Pages
 
-- [Home](${site.url}/): overview, current builds, favorite projects
+- [Home](${site.url}/): overview, current builds, favorite projects, contact links
 - [Projects](${site.url}/projects): every project with repo and demo links
-- [About](${site.url}/about): background, robotics, Hack Club, speaking, goals
-- [Find me](${site.url}/find-me): contact links
+- [About](${site.url}/about): background, robotics, Hack Club, speaking
 
 ## Projects
 
@@ -211,7 +209,7 @@ ${groups}
 
 ## Contact
 
-${findMePageData.links.map((l) => `- ${l.label}: ${l.href.replace(/\?.*$/, '')}`).join('\n')}
+${contactLinks.map((l) => `- ${l.label}: ${l.href.replace(/\?.*$/, '')}`).join('\n')}
 
 ## Optional
 
@@ -293,7 +291,6 @@ export default function prerender() {
         // GitHub Pages then treats /projects as a folder and looks for index.html.
         { file: 'projects/index.html', routeKey: 'projects', meta: routes.projects, inSitemap: false },
         { file: 'about.html', routeKey: 'about', meta: routes.about },
-        { file: 'find-me.html', routeKey: 'find-me', meta: routes['find-me'] },
         { file: 'terminal.html', routeKey: 'terminal', meta: routes.terminal },
         { file: 'blog.html', routeKey: 'blog', meta: routes.blog },
         ...blogEntries.map((post) => ({

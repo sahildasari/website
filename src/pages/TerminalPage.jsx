@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import PageHeader from '../components/PageHeader'
 import { seasonNames } from '../components/SeasonParticles'
 import { aboutPageData } from '../data/pages/about'
-import { findMePageData } from '../data/pages/findMe'
+import { contactLinks } from '../data/pages/contact'
 import { homePageData, motto } from '../data/pages/home'
 import { navItems } from '../data/pages/navigation'
 import { demoPath, projectCategories, projectPath, projects } from '../data/pages/projects'
@@ -18,7 +18,7 @@ const folders = projectCategories.map((category) => category.key).filter((key) =
 // neofetch card ({ neofetch: true }).
 const files = {
   'about.txt': [aboutPageData.sections[0].blocks[0].text],
-  'contact.txt': findMePageData.links.map((link) => ({
+  'contact.txt': contactLinks.map((link) => ({
     label: `${link.label.toLowerCase().padEnd(17)}`,
     text: link.href.replace(/^mailto:|\?.*$/g, ''),
     href: link.href,

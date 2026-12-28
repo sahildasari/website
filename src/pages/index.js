@@ -1,6 +1,5 @@
 export { default as AboutPage } from './AboutPage'
 export { default as HomePage } from './HomePage'
-export { default as FindMePage } from './FindMePage'
 export { default as NotFoundPage } from './NotFoundPage'
 export { default as ProjectsPage } from './ProjectsPage'
 export { default as ProjectReadmePage } from './ProjectReadmePage'
