@@ -19,6 +19,13 @@ export function applyRouteMeta(meta) {
   setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title)
   setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description)
 
+  const image = meta.image ?? site.image
+  const imageAlt = meta.imageAlt ?? site.imageAlt
+  setMeta('meta[property="og:image"]', 'property', 'og:image', image)
+  setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', imageAlt)
+  setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', image)
+  setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', imageAlt)
+
   const url = meta.path ? `${site.url}${meta.path === '/' ? '/' : meta.path}` : null
   const canonical = document.head.querySelector('link[rel="canonical"]')
   if (url) {
