@@ -6,12 +6,30 @@ import { demoPath, getProject, projects } from './projects.js'
 export const site = {
   url: 'https://sahildasari.dev',
   name: 'Sahil Dasari',
-  image: 'https://sahildasari.dev/og.png',
+  // Query string so link previews pick up a replaced card instead of a cached one.
+  image: 'https://sahildasari.dev/og.png?v=6',
   imageAlt: 'Sahil Dasari, student and hardware maker',
   github: 'https://github.com/sahildasari',
   itch: 'https://sahilchess.itch.io',
   // Hackatime user (the Slack member ID), used for the public coding-time stats.
   hackatime: 'U05D9BJD4UC',
+}
+
+// The site's own copy is lowercase. Search snippets and answer engines read
+// better when that same sentence starts with a capital and ends cleanly.
+export function searchDescription(text) {
+  const value = String(text ?? '').trim()
+  if (!value) return value
+  const capped = value.replace(/(^\s*[a-z])|([.!?]\s+[a-z])/g, (match) => match.toUpperCase())
+  return /[.!?]$/.test(capped) ? capped : `${capped}.`
+}
+
+function withShare(meta) {
+  return {
+    image: site.image,
+    imageAlt: site.imageAlt,
+    ...meta,
+  }
 }
 
 export const routes = {
@@ -65,7 +83,8 @@ export function getProjectMeta(slug) {
   return {
     path: `/projects/${project.slug}`,
     title: `Sahil Dasari | ${project.title}`,
-    description: project.description,
+    description: `${project.title}. ${searchDescription(project.description)}`,
+    imageAlt: `${project.title} by Sahil Dasari`,
     project,
   }
 }
@@ -78,12 +97,16 @@ export function getDemoMeta(path) {
     ? {
         path,
         title: `Sahil Dasari | Play ${project.title}`,
-        description: `Play ${project.title} in your browser. ${project.description}`,
+        description: `Play ${project.title} in your browser. ${searchDescription(project.description)}`,
+        imageAlt: `${project.title} by Sahil Dasari`,
+        project,
       }
     : {
         path,
         title: `Sahil Dasari | ${project.title} PCB`,
-        description: `Pan and zoom the ${project.title} circuit board in your browser. ${project.description}`,
+        description: `Pan and zoom the ${project.title} circuit board in your browser. ${searchDescription(project.description)}`,
+        imageAlt: `${project.title} circuit board by Sahil Dasari`,
+        project,
       }
 }
 
@@ -97,10 +120,10 @@ export const notFoundMeta = {
 // Resolves metadata for the page the app is currently showing.
 export function getRouteMeta(pageKey, pathname = '/') {
   const slug = pathname.split('/').filter(Boolean)[1]
-  if (pageKey === 'blog-post') return getPostMeta(slug) ?? notFoundMeta
-  if (pageKey === 'project-readme') return getProjectMeta(slug) ?? notFoundMeta
+  if (pageKey === 'blog-post') return withShare(getPostMeta(slug) ?? notFoundMeta)
+  if (pageKey === 'project-readme') return withShare(getProjectMeta(slug) ?? notFoundMeta)
   if (pageKey === 'play' || pageKey === 'pcb') {
-    return getDemoMeta(`/${pageKey}/${slug}`) ?? notFoundMeta
+    return withShare(getDemoMeta(`/${pageKey}/${slug}`) ?? notFoundMeta)
   }
-  return routes[pageKey] ?? notFoundMeta
+  return withShare(routes[pageKey] ?? notFoundMeta)
 }

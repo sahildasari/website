@@ -11,9 +11,17 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createServer } from 'vite'
-import { routes, site, getPostMeta, getDemoMeta, getProjectMeta } from '../src/data/pages/metadata.js'
+import {
+  routes,
+  site,
+  getPostMeta,
+  getDemoMeta,
+  getProjectMeta,
+  searchDescription,
+} from '../src/data/pages/metadata.js'
 import {
   demoPath,
+  projectPath,
   projects,
   projectCategories,
   getBuildingProjects,
@@ -83,13 +91,39 @@ function projectNode(project) {
   const node = {
     '@type': type,
     name: project.title,
-    description: project.description,
-    url: project.link ?? project.repoUrl,
+    description: searchDescription(project.description),
+    url: absolute(projectPath(project)),
     author: { '@id': personId },
   }
+  if (project.cover) node.image = `${site.url}${project.cover}`
   if (type === 'SoftwareSourceCode') node.codeRepository = project.repoUrl
-  else node.sameAs = project.repoUrl
+  const sameAs = [project.repoUrl, project.link].filter(Boolean)
+  if (sameAs.length) node.sameAs = [...new Set(sameAs)]
   return node
+}
+
+function breadcrumbNode(meta) {
+  const items = [{ name: 'Home', path: '/' }]
+  if (meta.path?.startsWith('/projects/') || meta.path?.startsWith('/play/') || meta.path?.startsWith('/pcb/')) {
+    items.push({ name: 'Projects', path: '/projects' })
+  } else if (meta.path?.startsWith('/blog/')) {
+    items.push({ name: 'Blog', path: '/blog' })
+  }
+  if (meta.path && meta.path !== '/') {
+    items.push({
+      name: meta.title.replace(/^Sahil Dasari \| /, ''),
+      path: meta.path,
+    })
+  }
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: absolute(item.path),
+    })),
+  }
 }
 
 function jsonLd(routeKey, meta) {
@@ -131,9 +165,17 @@ function jsonLd(routeKey, meta) {
       ...page,
       mainEntity: projectNode(meta.project),
     })
+  } else if ((routeKey === 'play' || routeKey === 'pcb') && meta.project) {
+    graph.push({
+      '@type': 'WebPage',
+      ...page,
+      mainEntity: projectNode(meta.project),
+    })
   } else {
     graph.push({ '@type': 'WebPage', ...page })
   }
+
+  if (meta.path && meta.path !== '/') graph.push(breadcrumbNode(meta))
 
   const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
   JSON.parse(json) // fail the build on bad data rather than ship broken JSON-LD
@@ -158,6 +200,12 @@ function renderPage(template, markup, { routeKey, meta, canonicalPath = meta.pat
   html = setTag(html, /(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
   html = setTag(html, /(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(meta.title)}$2`)
   html = setTag(html, /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
+  const image = meta.image ?? site.image
+  const imageAlt = meta.imageAlt ?? site.imageAlt
+  html = setTag(html, /(<meta property="og:image" content=")[^"]*(")/, `$1${esc(image)}$2`)
+  html = setTag(html, /(<meta property="og:image:alt" content=")[^"]*(")/, `$1${esc(imageAlt)}$2`)
+  html = setTag(html, /(<meta name="twitter:image" content=")[^"]*(")/, `$1${esc(image)}$2`)
+  html = setTag(html, /(<meta name="twitter:image:alt" content=")[^"]*(")/, `$1${esc(imageAlt)}$2`)
   html = setTag(
     html,
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
@@ -172,8 +220,8 @@ function renderPage(template, markup, { routeKey, meta, canonicalPath = meta.pat
 // ---------- text outputs for AI agents ----------
 
 function projectLine(p) {
-  const extra = p.link ? ` (${p.linkLabel ?? 'demo'}: ${p.link})` : ''
-  return `- [${p.title}](${p.repoUrl}): ${p.description}${extra}`
+  const extra = p.link ? ` ${p.linkLabel ?? 'demo'}: ${p.link}.` : ''
+  return `- [${p.title}](${absolute(projectPath(p))}): ${p.description} Repo: ${p.repoUrl}.${extra}`
 }
 
 function llmsTxt() {
@@ -241,7 +289,7 @@ function llmsFullTxt() {
   const projectText = projects
     .map(
       (p) =>
-        `### ${p.title}\n\nCategory: ${categoryLabel[p.category]}${p.building ? ' (in progress)' : ''}\n\n${p.description}\n\nRepo: ${p.repoUrl}${p.link ? `\n${p.linkLabel ?? 'Demo'}: ${p.link}` : ''}${projectReadme(p.slug) ? `\n\n${projectReadme(p.slug)}` : ''}`,
+        `### ${p.title}\n\nCategory: ${categoryLabel[p.category]}${p.building ? ' (in progress)' : ''}\n\n${p.description}\n\nPage: ${absolute(projectPath(p))}\nRepo: ${p.repoUrl}${p.link ? `\n${p.linkLabel ?? 'Demo'}: ${p.link}` : ''}${projectReadme(p.slug) ? `\n\n${projectReadme(p.slug)}` : ''}`,
     )
     .join('\n\n')
 

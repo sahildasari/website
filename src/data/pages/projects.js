@@ -55,6 +55,7 @@ export const projects = [
     slug: 'pokemon-devboard',
     title: 'Pokemon Devboard',
     category: 'hardware',
+    featured: true,
     description:
       'the arduino shape, but with an rp2040 inside. 16mb flash, usb-c, swd header, every gpio broken out.',
     repoUrl: 'https://github.com/sahildasari/Pokemon-Devboard',
@@ -122,7 +123,6 @@ export const projects = [
     slug: 'the-flying-charizard',
     title: 'The Flying Charizard',
     category: 'hardware',
-    featured: true,
     description:
       'flight controller on an stm32f722 with a bmp390 barometer, imu, sd card, and lipo charging. charizard art etched into the copper.',
     repoUrl: 'https://github.com/sahildasari/The-Flying-Charizard',
