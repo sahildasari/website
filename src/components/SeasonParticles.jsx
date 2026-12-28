@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import WinterSnow from './WinterSnow'
 
 // How many particles each season drops, and how big they are next to a snowflake.
 const seasons = {
@@ -10,12 +11,12 @@ const seasons = {
 
 export const seasonNames = Object.keys(seasons)
 
-// Lightweight CSS overlay: snow in winter, petals in spring, fireflies in summer,
-// leaves in autumn.
-// The look of each particle lives in index.css, keyed off data-season on <html>.
+// Winter snow is a canvas that reacts to the pointer. Other seasons stay a
+// lightweight CSS overlay: petals in spring, fireflies in summer, leaves in autumn.
+// The look of each CSS particle lives in index.css, keyed off data-season on <html>.
 export default function SeasonParticles({ season }) {
   const particles = useMemo(() => {
-    const { count = 0, scale = 1 } = seasons[season] ?? {}
+    const { count = 0, scale = 1 } = season === 'winter' ? {} : (seasons[season] ?? {})
 
     return Array.from({ length: count }, (_, id) => ({
       id,
@@ -30,6 +31,10 @@ export default function SeasonParticles({ season }) {
       height: Math.random() * 80,
     }))
   }, [season])
+
+  if (season === 'winter') {
+    return <WinterSnow />
+  }
 
   if (particles.length === 0) {
     return null

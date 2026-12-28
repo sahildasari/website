@@ -468,7 +468,8 @@ textarea {
   color: var(--accent);
 }
 
-.particles {
+.particles,
+.winter-snow {
   position: fixed;
   inset: 0;
   z-index: 5;
@@ -1765,7 +1766,8 @@ textarea {
     animation: none;
   }
 
-  .particles {
+  .particles,
+  .winter-snow {
     display: none;
   }
 }
