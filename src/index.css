@@ -260,6 +260,33 @@ textarea {
   }
 }
 
+.contact-icons {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0 -0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-icons a {
+  display: block;
+  padding: 0.6rem;
+  color: var(--muted);
+  transition: color 0.18s ease;
+}
+
+.contact-icons a:hover,
+.contact-icons a:focus-visible {
+  color: var(--accent);
+}
+
+.contact-icons svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
 .home-stats {
   margin: 0.6rem 0 0;
   color: var(--subtle);

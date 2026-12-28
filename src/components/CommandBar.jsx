@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { findMePageData } from '../data/pages/findMe'
+import { contactLinks } from '../data/pages/contact'
 import { navItems } from '../data/pages/navigation'
 import { demoPath, projectCategories, projectPath, projects } from '../data/pages/projects'
 import { navigate } from '../lib/navigate'
@@ -68,7 +68,7 @@ function buildCommands({ theme, onSeason, onToggleTheme }) {
       hint: 'github',
       run: openTab(project.repoUrl),
     })),
-    ...findMePageData.links.map((link) => ({
+    ...contactLinks.map((link) => ({
       verb: link.external ? 'open' : 'mail',
       label: link.label,
       run: link.external ? openTab(link.href) : () => window.location.assign(link.href),

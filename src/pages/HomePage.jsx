@@ -1,3 +1,4 @@
+import ContactIcons from '../components/ContactIcons'
 import PageHeader from '../components/PageHeader'
 import ProjectRow from '../components/ProjectRow'
 import { blogEntries } from '../data/blogPages'
@@ -29,6 +30,7 @@ export default function HomePage() {
         <circle cx="234" cy="138" r="5" />
       </svg>
       <PageHeader description={homePageData.description} title={homePageData.title} />
+      <ContactIcons />
       {/* Live from Hackatime. A blank line holds the space until it answers. */}
       <p className="home-stats">
         {total ? `${total} logged on hackatime · ${streak} day streak` : '\u00a0'}
