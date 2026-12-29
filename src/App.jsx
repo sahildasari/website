@@ -66,9 +66,9 @@ function readLocation() {
 
   if (restored?.startsWith('/') && !restored.startsWith('//')) {
     window.history.replaceState({}, '', restored)
-  } else if (window.location.pathname === '/') {
-    // Default to the home route if the app loads at the site root.
-    window.history.replaceState({}, '', '/home')
+  } else if (window.location.pathname === '/home') {
+    // /home is the same page as /. Keep the address on the canonical URL.
+    window.history.replaceState({}, '', '/')
   }
 
   return parseRoute(window.location.pathname + window.location.search)
@@ -133,7 +133,7 @@ export default function App({ url }) {
   }, [])
 
   useEffect(() => {
-    applyRouteMeta(getRouteMeta(route.page, route.pathname))
+    applyRouteMeta(getRouteMeta(route.page, route.pathname), route.page)
   }, [route.page, route.pathname])
 
   useEffect(() => {

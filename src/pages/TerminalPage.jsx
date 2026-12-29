@@ -11,7 +11,7 @@ import { navigate } from '../lib/navigate'
 
 const PROMPT = 'guest@dev:~$'
 const seasons = [...seasonNames, 'off']
-const pages = navItems.map((item) => item.href.slice(1))
+const pages = navItems.map((item) => (item.href === '/' ? 'home' : item.href.slice(1)))
 const folders = projectCategories.map((category) => category.key).filter((key) => key !== 'all')
 
 // What a command prints: plain strings, links ({ label, text, href }), or the
@@ -120,7 +120,8 @@ const commands = {
     run([path = '']) {
       const place = path.split('/').filter((part) => part && part !== '~' && part !== '..').pop()
       if (folders.includes(place)) navigate(`/projects?tab=${place}`)
-      else if (!place || pages.includes(place)) navigate(`/${place ?? 'home'}`)
+      else if (!place || place === 'home') navigate('/')
+      else if (pages.includes(place)) navigate(`/${place}`)
       else return [`cd: ${path}: no such page`]
       return []
     },
@@ -158,7 +159,7 @@ const commands = {
   exit: {
     about: 'back to the home page',
     run() {
-      navigate('/home')
+      navigate('/')
       return []
     },
   },
