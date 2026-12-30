@@ -468,104 +468,12 @@ textarea {
   color: var(--accent);
 }
 
-.particles,
-.winter-snow {
+.season-canvas {
   position: fixed;
   inset: 0;
   z-index: 5;
   overflow: hidden;
   pointer-events: none;
-}
-
-.particle {
-  position: absolute;
-  top: -12px;
-  border-radius: 50%;
-  background: var(--flake, #fff);
-  animation: snow-fall linear infinite;
-}
-
-@keyframes snow-fall {
-  0% {
-    transform: translate3d(0, -12px, 0);
-  }
-  25% {
-    transform: translate3d(var(--drift, 0px), 25vh, 0);
-  }
-  50% {
-    transform: translate3d(calc(var(--drift, 0px) * -0.6), 55vh, 0);
-  }
-  75% {
-    transform: translate3d(var(--drift, 0px), 85vh, 0);
-  }
-  100% {
-    transform: translate3d(0, 110vh, 0);
-  }
-}
-
-/* Petals and leaves: a pointed shape that turns as it falls. */
-:root[data-season='spring'] .particle,
-:root[data-season='autumn'] .particle {
-  border-radius: 100% 0;
-  animation-name: leaf-fall;
-}
-
-:root[data-season='autumn'] .particle:nth-child(3n) {
-  background: #e3a21a;
-}
-
-:root[data-season='autumn'] .particle:nth-child(3n + 1) {
-  background: #b5361c;
-}
-
-@keyframes leaf-fall {
-  0% {
-    transform: translate3d(0, -16px, 0) rotate(0deg);
-  }
-  25% {
-    transform: translate3d(var(--drift, 0px), 25vh, 0) rotate(130deg);
-  }
-  50% {
-    transform: translate3d(calc(var(--drift, 0px) * -0.6), 55vh, 0) rotate(60deg);
-  }
-  75% {
-    transform: translate3d(var(--drift, 0px), 85vh, 0) rotate(210deg);
-  }
-  100% {
-    transform: translate3d(0, 110vh, 0) rotate(150deg);
-  }
-}
-
-/* Fireflies: glowing dots that hover, wander, and blink instead of falling. */
-:root[data-season='summer'] .particle {
-  top: var(--height, 40vh);
-  box-shadow: 0 0 8px 2px var(--flake);
-  animation-name: firefly;
-  animation-timing-function: ease-in-out;
-}
-
-@keyframes firefly {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  20% {
-    transform: translate3d(var(--drift, 0px), -4vh, 0);
-    opacity: 0.9;
-  }
-  45% {
-    transform: translate3d(calc(var(--drift, 0px) * -0.6), 3vh, 0);
-    opacity: 0.15;
-  }
-  70% {
-    transform: translate3d(calc(var(--drift, 0px) * 0.5), -7vh, 0);
-    opacity: 1;
-  }
-  85% {
-    transform: translate3d(calc(var(--drift, 0px) * 0.2), -3vh, 0);
-    opacity: 0.2;
-  }
 }
 
 /* The title font ships its own colors, so each season repaints it by clipping
@@ -1766,8 +1674,7 @@ textarea {
     animation: none;
   }
 
-  .particles,
-  .winter-snow {
+  .season-canvas {
     display: none;
   }
 }

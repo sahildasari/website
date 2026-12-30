@@ -50,7 +50,7 @@ The site uses client-side path routes such as `/home`, `/projects`, `/projects/<
 - **Keyboard shortcuts**: `g` then a page's first letter jumps there (`g h` home, `g p` projects, `g a` about, `g t` terminal). `j` and `k` move down and up the project rows, and `Enter` opens the one in focus.
 - **Page fades**: moving between pages fades the content area using the browser's View Transitions API (`src/lib/navigate.js`). Browsers without it, and visitors who ask for reduced motion, get an instant change.
 - **Lost cursor**: the not-found page has a one-button jumping game drawn on a canvas (`src/components/LostCursor.jsx`). The best score stays in the browser.
-- **Seasons**: an inline script in `index.html` sets `data-season` on `<html>` by date: winter (Dec 1 to Jan 5, snow), spring (Mar 20 to Apr 30, petals), summer (Jun 21 to Aug 31, fireflies), and autumn (Oct 1 to Nov 30, leaves). Winter snow is a canvas in `src/components/WinterSnow.jsx`: flakes fall in layers and drift aside when the pointer moves through them. Other seasons still use the CSS particles in `src/components/SeasonParticles.jsx`. Type `season spring` in the command bar to preview one.
+- **Seasons**: an inline script in `index.html` sets `data-season` on `<html>` by date: winter (Dec 1 to Jan 5, snow), spring (Mar 20 to Apr 30, petals), summer (Jun 21 to Aug 31, fireflies), and autumn (Oct 1 to Nov 30, leaves). Every season is a canvas in `src/components/SeasonCanvas.jsx`: snow, petals, fireflies, and leaves drift aside when the pointer moves through them. Type `season spring` in the command bar to preview one.
 
 ## Page Data
 
