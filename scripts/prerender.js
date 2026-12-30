@@ -17,7 +17,6 @@ import {
   getPostMeta,
   getDemoMeta,
   getProjectMeta,
-  searchDescription,
 } from '../src/data/pages/metadata.js'
 import {
   demoPath,
@@ -29,6 +28,7 @@ import {
 import { aboutPageData } from '../src/data/pages/about.js'
 import { contactLinks } from '../src/data/pages/contact.js'
 import { blogEntries } from '../src/data/blogPages/index.js'
+import { jsonLd } from '../src/lib/jsonLd.js'
 
 function projectReadme(slug) {
   const file = path.resolve('src/data/readmes', `${slug}.md`)
@@ -44,143 +44,6 @@ const esc = (value = '') =>
 
 const absolute = (routePath) => `${site.url}${routePath === '/' ? '/' : routePath}`
 const categoryLabel = Object.fromEntries(projectCategories.map((c) => [c.key, c.label]))
-
-// ---------- structured data ----------
-
-const personId = `${site.url}/#person`
-const websiteId = `${site.url}/#website`
-
-const person = {
-  '@type': 'Person',
-  '@id': personId,
-  name: site.name,
-  url: `${site.url}/`,
-  image: site.image,
-  description: routes.home.description,
-  knowsAbout: [
-    'PCB design',
-    'KiCad',
-    'Embedded systems',
-    'RP2040',
-    'STM32',
-    'Robotics',
-    'VEX IQ',
-    'Game development',
-    'Godot',
-    'Onshape CAD',
-    'Web development',
-  ],
-  award: 'VEX IQ Robotics World Championship Innovate Award',
-  memberOf: { '@type': 'Organization', name: 'Hack Club', url: 'https://hackclub.com' },
-  sameAs: [site.github, site.itch],
-}
-
-const website = {
-  '@type': 'WebSite',
-  '@id': websiteId,
-  url: `${site.url}/`,
-  name: site.name,
-  inLanguage: 'en',
-  author: { '@id': personId },
-}
-
-const projectSchemaType = { hardware: 'CreativeWork', games: 'VideoGame' }
-
-function projectNode(project) {
-  const type = projectSchemaType[project.category] ?? 'SoftwareSourceCode'
-  const node = {
-    '@type': type,
-    name: project.title,
-    description: searchDescription(project.description),
-    url: absolute(projectPath(project)),
-    author: { '@id': personId },
-  }
-  if (project.cover) node.image = `${site.url}${project.cover}`
-  if (type === 'SoftwareSourceCode') node.codeRepository = project.repoUrl
-  const sameAs = [project.repoUrl, project.link].filter(Boolean)
-  if (sameAs.length) node.sameAs = [...new Set(sameAs)]
-  return node
-}
-
-function breadcrumbNode(meta) {
-  const items = [{ name: 'Home', path: '/' }]
-  if (meta.path?.startsWith('/projects/') || meta.path?.startsWith('/play/') || meta.path?.startsWith('/pcb/')) {
-    items.push({ name: 'Projects', path: '/projects' })
-  } else if (meta.path?.startsWith('/blog/')) {
-    items.push({ name: 'Blog', path: '/blog' })
-  }
-  if (meta.path && meta.path !== '/') {
-    items.push({
-      name: meta.title.replace(/^Sahil Dasari \| /, ''),
-      path: meta.path,
-    })
-  }
-  return {
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: absolute(item.path),
-    })),
-  }
-}
-
-function jsonLd(routeKey, meta) {
-  const graph = [person, website]
-  const page = {
-    '@id': `${absolute(meta.path)}#webpage`,
-    url: absolute(meta.path),
-    name: meta.title,
-    description: meta.description,
-    isPartOf: { '@id': websiteId },
-  }
-
-  if (routeKey === 'home' || routeKey === 'about') {
-    graph.push({ '@type': 'ProfilePage', ...page, mainEntity: { '@id': personId } })
-  } else if (routeKey === 'projects') {
-    graph.push({
-      '@type': 'CollectionPage',
-      ...page,
-      mainEntity: {
-        '@type': 'ItemList',
-        itemListElement: projects.map((project, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          item: projectNode(project),
-        })),
-      },
-    })
-  } else if (routeKey === 'blog-post') {
-    graph.push({
-      '@type': 'BlogPosting',
-      ...page,
-      headline: meta.post.title,
-      author: { '@id': personId },
-      datePublished: new Date(meta.post.date).toISOString().slice(0, 10),
-    })
-  } else if (routeKey === 'project-readme' && meta.project) {
-    graph.push({
-      '@type': 'WebPage',
-      ...page,
-      mainEntity: projectNode(meta.project),
-    })
-  } else if ((routeKey === 'play' || routeKey === 'pcb') && meta.project) {
-    graph.push({
-      '@type': 'WebPage',
-      ...page,
-      mainEntity: projectNode(meta.project),
-    })
-  } else {
-    graph.push({ '@type': 'WebPage', ...page })
-  }
-
-  if (meta.path && meta.path !== '/') graph.push(breadcrumbNode(meta))
-
-  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
-  JSON.parse(json) // fail the build on bad data rather than ship broken JSON-LD
-  return json.replace(/</g, '\\u003c')
-}
 
 // ---------- head rewriting ----------
 
@@ -202,10 +65,21 @@ function renderPage(template, markup, { routeKey, meta, canonicalPath = meta.pat
   html = setTag(html, /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
   const image = meta.image ?? site.image
   const imageAlt = meta.imageAlt ?? site.imageAlt
+  const imageType = /\.jpe?g(?:$|\?)/i.test(image) ? 'image/jpeg' : 'image/png'
   html = setTag(html, /(<meta property="og:image" content=")[^"]*(")/, `$1${esc(image)}$2`)
+  html = setTag(html, /(<meta property="og:image:type" content=")[^"]*(")/, `$1${imageType}$2`)
   html = setTag(html, /(<meta property="og:image:alt" content=")[^"]*(")/, `$1${esc(imageAlt)}$2`)
   html = setTag(html, /(<meta name="twitter:image" content=")[^"]*(")/, `$1${esc(image)}$2`)
   html = setTag(html, /(<meta name="twitter:image:alt" content=")[^"]*(")/, `$1${esc(imageAlt)}$2`)
+  // The default card is 1200x630. Project covers are other sizes, so those pages
+  // leave the dimensions off instead of advertising the wrong ones.
+  if (image === site.image) {
+    html = setTag(html, /(<meta property="og:image:width" content=")[^"]*(")/, '$11200$2')
+    html = setTag(html, /(<meta property="og:image:height" content=")[^"]*(")/, '$1630$2')
+  } else {
+    html = html.replace(/\n\s*<meta property="og:image:width" content="[^"]*" \/>/, '')
+    html = html.replace(/\n\s*<meta property="og:image:height" content="[^"]*" \/>/, '')
+  }
   html = setTag(
     html,
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
@@ -243,7 +117,7 @@ function llmsTxt() {
 - High school student.
 - VEX IQ: qualified for the VEX IQ Robotics World Championship and won the Innovate Award there. Now on an FRC team.
 - Builds most projects through Hack Club programs (Hackpad, OneKey, Arcade, Advent, Hackcraft).
-- Competes in FBLA speaking events and the Optimist Oratorical contest, placing top 3 at state and national level.
+- FBLA speaking: 1st at state and 4th at nationals. Also competes in the Optimist Oratorical contest.
 - Also does Science Olympiad (Engineering CAD) and USACO.
 
 Currently building: ${getBuildingProjects()

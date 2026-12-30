@@ -34,7 +34,7 @@ scripts/
 
 `npm run build` first refreshes the README snapshots, then runs `scripts/prerender.js`, which writes a static HTML file per route (`projects.html`, `about.html`, `projects/<slug>.html`, ...) with its own title, description, canonical URL, and JSON-LD. The page content in those files is rendered from the same React components the browser runs, so search engines and AI agents see real content without running JavaScript and the two can't drift apart. It also generates `sitemap.xml`, `llms.txt`, and `llms-full.txt` from `src/data/`. Per-route titles and descriptions live in `src/data/pages/metadata.js`. Project links in `llms.txt` point at those pages on this site, and each project page names the repo beside the write-up. The share image is `public/og.png`.
 
-The site uses client-side path routes such as `/home`, `/projects`, `/projects/<slug>`, `/terminal`, `/play/<slug>`, `/pcb/<slug>`, and `/blog/<slug>`. `src/App.jsx` maps those paths to page components, and any link that starts with `/` changes the page without a reload. Keep content in `src/data/` and presentation/layout in `src/pages/` or `src/components/`.
+The site uses client-side path routes such as `/`, `/projects`, `/projects/<slug>`, `/terminal`, `/play/<slug>`, `/pcb/<slug>`, and `/blog/<slug>`. `/home` still opens the home page and points its canonical URL at `/`. `src/App.jsx` maps those paths to page components, and any link that starts with `/` changes the page without a reload. Keep content in `src/data/` and presentation/layout in `src/pages/` or `src/components/`.
 
 ## Features
 

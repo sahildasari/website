@@ -17,10 +17,11 @@ export const site = {
 
 // The site's own copy is lowercase. Search snippets and answer engines read
 // better when that same sentence starts with a capital and ends cleanly.
+// Later sentences stay as written, so names like pcb and qmk are not rewritten.
 export function searchDescription(text) {
   const value = String(text ?? '').trim()
   if (!value) return value
-  const capped = value.replace(/(^\s*[a-z])|([.!?]\s+[a-z])/g, (match) => match.toUpperCase())
+  const capped = value.replace(/^\s*[a-z]/, (match) => match.toUpperCase())
   return /[.!?]$/.test(capped) ? capped : `${capped}.`
 }
 
@@ -77,6 +78,12 @@ export function getPostMeta(slug) {
   }
 }
 
+function projectShare(project) {
+  return project.cover
+    ? { image: `${site.url}${project.cover}`, imageAlt: `${project.title} by Sahil Dasari` }
+    : { imageAlt: `${project.title} by Sahil Dasari` }
+}
+
 export function getProjectMeta(slug) {
   const project = getProject(slug)
   if (!project) return null
@@ -84,7 +91,7 @@ export function getProjectMeta(slug) {
     path: `/projects/${project.slug}`,
     title: `Sahil Dasari | ${project.title}`,
     description: `${project.title}. ${searchDescription(project.description)}`,
-    imageAlt: `${project.title} by Sahil Dasari`,
+    ...projectShare(project),
     project,
   }
 }
@@ -98,14 +105,16 @@ export function getDemoMeta(path) {
         path,
         title: `Sahil Dasari | Play ${project.title}`,
         description: `Play ${project.title} in your browser. ${searchDescription(project.description)}`,
-        imageAlt: `${project.title} by Sahil Dasari`,
+        ...projectShare(project),
         project,
       }
     : {
         path,
         title: `Sahil Dasari | ${project.title} PCB`,
         description: `Pan and zoom the ${project.title} circuit board in your browser. ${searchDescription(project.description)}`,
-        imageAlt: `${project.title} circuit board by Sahil Dasari`,
+        ...(project.cover
+          ? { image: `${site.url}${project.cover}`, imageAlt: `${project.title} circuit board by Sahil Dasari` }
+          : { imageAlt: `${project.title} circuit board by Sahil Dasari` }),
         project,
       }
 }

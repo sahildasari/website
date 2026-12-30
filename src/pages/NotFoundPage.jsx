@@ -15,7 +15,7 @@ export default function NotFoundPage() {
         <h2 className="section-label">{notFoundPageData.heading}</h2>
         <p className="about-body-text">{notFoundPageData.message}</p>
         <p className="section-more">
-          <a href="/home">back home →</a>
+          <a href="/">back home →</a>
         </p>
       </section>
 
