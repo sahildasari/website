@@ -362,6 +362,83 @@ textarea {
   opacity: 1;
 }
 
+/* Visitor counts. Each row is a pad on one copper trace, like the ones beside the home title. */
+.visitors {
+  --copper: color-mix(in srgb, var(--accent) 60%, var(--bg));
+  width: 150px;
+  margin: 0 auto 1.4rem max(0px, (100% - 960px) / 2);
+  color: var(--subtle);
+  font-family: 'Google Sans Code', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+.visitors dl {
+  margin: 0;
+}
+
+.visitors dl div {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.16rem 0 0.16rem 1.3rem;
+}
+
+.visitors dl div::before,
+.visitors dl div + div::after {
+  position: absolute;
+  box-sizing: border-box;
+  content: '';
+}
+
+/* The pad. */
+.visitors dl div::before {
+  top: calc(50% - 4.5px);
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--copper);
+  border-radius: 50%;
+}
+
+/* The trace up to the pad above. */
+.visitors dl div + div::after {
+  bottom: calc(50% + 4.5px);
+  left: 3.75px;
+  width: 1.5px;
+  height: calc(100% - 9px);
+  background: var(--copper);
+}
+
+.visitors dl div:last-child::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  animation: pad-pulse 2.4s ease-in-out infinite;
+}
+
+.visitors dd {
+  margin: 0;
+  color: var(--text);
+}
+
+@keyframes pad-pulse {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+}
+
+/* Wide screens have an empty corner for it. Elsewhere it ends the page. */
+@media (min-width: 1480px) {
+  .visitors {
+    position: fixed;
+    bottom: 0.8rem;
+    left: 1.5rem;
+    z-index: 3;
+    margin: 0;
+  }
+}
+
 /* Fixed brand mark and sidebar navigation. */
 .topnav {
   position: fixed;
@@ -891,16 +968,16 @@ textarea {
 
 .project-row-fallback {
   display: grid;
-  place-items: center end;
+  place-items: center;
   width: 100%;
   height: 100%;
-  padding-right: 1.2rem;
+  /* The font draws capitals slightly high in their line; this evens it out. */
+  padding-top: 0.11em;
   color: color-mix(in srgb, var(--accent) 45%, transparent);
   font-family: 'Sixtyfour Convergence', cursive;
-  font-size: 3.4rem;
-  background:
-    radial-gradient(circle at 88% 20%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 42%),
-    color-mix(in srgb, var(--accent) 10%, var(--bg));
+  font-size: 5rem;
+  line-height: 1;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
 }
 
 .project-row-scrim {
@@ -913,6 +990,11 @@ textarea {
       rgba(7, 4, 2, 0.5) 100%
     );
   transition: opacity 0.35s ease;
+}
+
+/* Letter cards get an even scrim, so the centered letter stays dim behind the text. */
+.project-row-plain .project-row-scrim {
+  background: rgba(7, 4, 2, 0.76);
 }
 
 .project-row .project-main,

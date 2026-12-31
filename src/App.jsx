@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import CommandBar from './components/CommandBar'
 import SeasonParticles from './components/SeasonParticles'
 import SiteNav from './components/SiteNav'
+import Visitors from './components/Visitors'
 import { motto } from './data/pages/home'
 import { getRouteMeta } from './data/pages/metadata'
 import { navItems } from './data/pages/navigation'
@@ -182,6 +183,7 @@ export default function App({ url }) {
           onToggleTheme={toggleTheme}
         />
       </div>
+      <Visitors hidden={pageMap[route.page] === DemoPage} />
       {/* The motto stays pinned to the bottom of the screen; hover or tap it for the translation. */}
       <footer className="site-footer">
         <p tabIndex={0}>
