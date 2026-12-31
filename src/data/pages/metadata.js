@@ -4,10 +4,10 @@ import { blogEntries } from '../blogPages/index.js'
 import { demoPath, getProject, projects } from './projects.js'
 
 export const site = {
-  url: 'https://sahildasari.dev',
+  url: 'https://www.sahildasari.dev',
   name: 'Sahil Dasari',
   // Query string so link previews pick up a replaced card instead of a cached one.
-  image: 'https://sahildasari.dev/og.png?v=6',
+  image: 'https://www.sahildasari.dev/og.png?v=6',
   imageAlt: 'Sahil Dasari, student and hardware maker',
   github: 'https://github.com/sahildasari',
   itch: 'https://sahilchess.itch.io',

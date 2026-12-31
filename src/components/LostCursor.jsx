@@ -4,9 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 // block runs along a line of code and has to clear the stray characters in its
 // way. Space, the up arrow, or a tap jumps; holding jumps higher; a second
 // press in the air jumps once more. Floating comments are for running under.
+//
+// It also runs on the home page (see CursorEscape), where the player is the title's own
+// cursor. `waiting` holds the track empty until the cursor has landed, then starts the run.
 const HEIGHT = 190
 const GROUND = 150
-const PLAYER = { x: 48, width: 12, height: 24 }
+export const PLAYER = { x: 48, width: 12, height: 24 }
+// Where the player's top edge sits inside the canvas while it is on the ground.
+export const PLAYER_TOP = GROUND - PLAYER.height
 const GLYPHS = [';', '{}', '404', '</>', '#', 'null', '&&', '!', '[]', '??']
 const SIZES = [22, 34, 50]
 const FONT = "'Google Sans Code', monospace"
@@ -20,8 +25,9 @@ function readBest() {
   }
 }
 
-export default function LostCursor() {
+export default function LostCursor({ line = 404, waiting, words = 'page not found' }) {
   const canvasRef = useRef(null)
+  const controls = useRef(null)
   // Shown under the game (and read out by screen readers) after each run.
   const [result, setResult] = useState('')
 
@@ -53,7 +59,15 @@ export default function LostCursor() {
       frameId = requestAnimationFrame(frame)
     }
 
+    // Clears the track while the cursor is somewhere else.
+    function hold() {
+      cancelAnimationFrame(frameId)
+      Object.assign(game, { state: 'waiting', obstacles: [], distance: 0, y: 0 })
+      draw()
+    }
+
     function press() {
+      if (game.state === 'waiting') return
       if (game.state !== 'running') {
         // A short pause keeps the press that ended a run from starting the next one.
         if (performance.now() - endedAt > 400) start()
@@ -145,10 +159,10 @@ export default function LostCursor() {
       context.fillStyle = subtle
       context.fillRect(0, GROUND, width, 1)
       context.font = `12px ${FONT}`
-      const words = 'page not found  ·  '
-      const wordsWidth = context.measureText(words).width
+      const ground = `${words}  ·  `
+      const wordsWidth = context.measureText(ground).width
       const offset = -((game.distance ?? 0) % wordsWidth)
-      for (let x = offset; x < width; x += wordsWidth) context.fillText(words, x, GROUND + 24)
+      for (let x = offset; x < width; x += wordsWidth) context.fillText(ground, x, GROUND + 24)
 
       context.fillStyle = muted
       for (const obstacle of game.obstacles) {
@@ -156,16 +170,18 @@ export default function LostCursor() {
         context.fillText(obstacle.text, obstacle.x, GROUND - obstacle.lift + obstacle.size * 0.14)
       }
 
-      context.fillStyle = accent
-      context.fillRect(PLAYER.x, GROUND - (game.y ?? 0) - PLAYER.height, PLAYER.width, PLAYER.height)
+      if (game.state !== 'waiting') {
+        context.fillStyle = accent
+        context.fillRect(PLAYER.x, PLAYER_TOP - (game.y ?? 0), PLAYER.width, PLAYER.height)
+      }
 
       context.font = `12px ${FONT}`
       context.fillStyle = subtle
       context.textAlign = 'right'
       const best = game.best ? `   best ${game.best}` : ''
-      context.fillText(`ln 404, col ${game.distance ? column() : 0}${best}`, width - 4, 18)
+      context.fillText(`ln ${line}, col ${game.distance ? column() : 0}${best}`, width - 4, 18)
 
-      if (game.state !== 'running') {
+      if (game.state === 'idle' || game.state === 'over') {
         context.textAlign = 'center'
         context.font = `13px ${FONT}`
         context.fillStyle = muted
@@ -197,6 +213,9 @@ export default function LostCursor() {
     function handleKeyDown(event) {
       const jumpKey = event.key === ' ' || event.key === 'ArrowUp'
       if (!jumpKey || event.target.closest('a, button, input, textarea')) return
+      // Once the game is scrolled away, the keys go back to scrolling the page.
+      const { top, bottom } = canvas.getBoundingClientRect()
+      if (bottom < 0 || top > window.innerHeight) return
       // Stops the page from scrolling, including while the key is held.
       event.preventDefault()
       if (!event.repeat) press()
@@ -206,6 +225,8 @@ export default function LostCursor() {
       event.preventDefault()
       press()
     }
+
+    controls.current = { hold, start }
 
     const release = () => {
       game.held = false
@@ -235,7 +256,13 @@ export default function LostCursor() {
       window.removeEventListener('pointerup', release)
       window.removeEventListener('pointercancel', release)
     }
-  }, [])
+  }, [line, words])
+
+  useEffect(() => {
+    if (waiting === undefined) return
+    if (waiting) controls.current.hold()
+    else controls.current.start()
+  }, [waiting])
 
   return (
     <div className="lost-cursor">

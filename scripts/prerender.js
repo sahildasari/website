@@ -7,7 +7,8 @@
 // the page itself rendered from the same React components the browser runs
 // (via src/entry-server.jsx). React replaces that markup on load.
 //
-// It also generates sitemap.xml, llms.txt, and llms-full.txt from src/data.
+// It also generates sitemap.xml, llms.txt, llms-full.txt, and plain.html (the whole
+// site as unstyled HTML, linked from the footer) from src/data.
 import fs from 'node:fs'
 import path from 'node:path'
 import { createServer } from 'vite'
@@ -98,6 +99,15 @@ function projectLine(p) {
   return `- [${p.title}](${absolute(projectPath(p))}): ${p.description} Repo: ${p.repoUrl}.${extra}`
 }
 
+// The short facts about me, shared by llms.txt and the plain page.
+const facts = [
+  'High school student.',
+  'VEX IQ: qualified for the VEX IQ Robotics World Championship and won the Innovate Award there. Now on an FRC team.',
+  'Builds most projects through Hack Club programs (Hackpad, OneKey, Arcade, Advent, Hackcraft).',
+  'FBLA speaking: 1st at state and 4th at nationals. Also competes in the Optimist Oratorical contest.',
+  'Also does Science Olympiad (Engineering CAD) and USACO.',
+]
+
 function llmsTxt() {
   const groups = projectCategories
     .filter((c) => c.key !== 'all')
@@ -114,11 +124,7 @@ function llmsTxt() {
 
 > ${routes.home.description}
 
-- High school student.
-- VEX IQ: qualified for the VEX IQ Robotics World Championship and won the Innovate Award there. Now on an FRC team.
-- Builds most projects through Hack Club programs (Hackpad, OneKey, Arcade, Advent, Hackcraft).
-- FBLA speaking: 1st at state and 4th at nationals. Also competes in the Optimist Oratorical contest.
-- Also does Science Olympiad (Engineering CAD) and USACO.
+${facts.map((fact) => `- ${fact}`).join('\n')}
 
 Currently building: ${getBuildingProjects()
     .map((p) => `${p.title} (${p.description})`)
@@ -129,6 +135,7 @@ Currently building: ${getBuildingProjects()
 - [Home](${site.url}/): overview, current builds, favorite projects, contact links
 - [Projects](${site.url}/projects): every project with repo and demo links
 - [About](${site.url}/about): background, robotics, Hack Club, speaking
+- [Plain version](${site.url}/plain): the whole site on one page of bare HTML, no styles or scripts
 
 ## Projects
 
@@ -186,6 +193,76 @@ ${projectText}
 ${posts ? `\n---\n\n# Blog\n\n${posts}\n` : ''}`
 }
 
+// The whole site on one page of bare HTML: no styles, scripts, or images. For AI agents,
+// and for anyone who just wants the text. Links are absolute so a saved copy still works.
+export function plainHtml() {
+  const link = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`
+  const list = (items) => `<ul>\n${items.map((item) => `<li>${item}</li>`).join('\n')}\n</ul>`
+
+  const about = aboutPageData.sections
+    .flatMap((section) => [
+      `<h3>${esc(section.title)}</h3>`,
+      ...section.blocks.map((block) =>
+        block.items
+          ? `<p>${esc(block.items.join(', '))}</p>`
+          : block.type === 'subheading'
+            ? `<h4>${esc(block.text)}</h4>`
+            : `<p>${esc(block.text)}</p>`,
+      ),
+    ])
+    .join('\n')
+
+  const projectEntry = (project) => {
+    const links = [
+      link(absolute(projectPath(project)), 'readme'),
+      link(project.repoUrl, 'repo'),
+      project.link && link(project.link, project.linkLabel ?? 'demo'),
+    ].filter(Boolean)
+    const status = project.building ? ' (in progress)' : ''
+    return `<h4>${esc(project.title)}${status}</h4>\n<p>${esc(project.description)}</p>\n<p>${links.join(' | ')}</p>`
+  }
+
+  const projectGroups = projectCategories
+    .filter((category) => category.key !== 'all')
+    .map((category) => {
+      const entries = projects.filter((project) => project.category === category.key)
+      return `<h3>${esc(category.label)}</h3>\n${entries.map(projectEntry).join('\n')}`
+    })
+    .join('\n')
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(site.name)} | Plain</title>
+<meta name="description" content="${esc(routes.home.description)}">
+<link rel="canonical" href="${site.url}/">
+</head>
+<body>
+<h1>${esc(site.name)}</h1>
+<p>${esc(routes.home.description)}</p>
+${list(facts.map(esc))}
+<p>This is the plain version of ${link(`${site.url}/`, site.url.replace('https://', ''))}. Also as markdown: ${link(`${site.url}/llms.txt`, 'llms.txt')} (short) and ${link(`${site.url}/llms-full.txt`, 'llms-full.txt')} (everything, with project readmes).</p>
+
+<h2>Contact</h2>
+${list(
+  contactLinks.map((contact) => {
+    const address = contact.href.replace(/\?.*$/, '')
+    return `${esc(contact.label)}: ${link(address, address.replace(/^mailto:/, ''))}`
+  }),
+)}
+
+<h2>About</h2>
+${about}
+
+<h2>Projects</h2>
+${projectGroups}
+</body>
+</html>
+`
+}
+
 function sitemap(entries) {
   const today = new Date().toISOString().slice(0, 10)
   const urls = entries
@@ -197,9 +274,22 @@ function sitemap(entries) {
 
 // ---------- plugin ----------
 
+// The dev server has no built files, so it makes the plain page on request.
+const plainInDev = {
+  name: 'site-plain-dev',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use((request, response, next) => {
+      if (request.url.split('?')[0] !== '/plain') return next()
+      response.setHeader('Content-Type', 'text/html; charset=utf-8')
+      response.end(plainHtml())
+    })
+  },
+}
+
 export default function prerender() {
   let outDir = 'dist'
-  return {
+  const build = {
     name: 'site-prerender',
     apply: 'build',
     configResolved(config) {
@@ -260,6 +350,8 @@ export default function prerender() {
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap(entries))
       fs.writeFileSync(path.join(outDir, 'llms.txt'), llmsTxt())
       fs.writeFileSync(path.join(outDir, 'llms-full.txt'), llmsFullTxt())
+      fs.writeFileSync(path.join(outDir, 'plain.html'), plainHtml())
     },
   }
+  return [build, plainInDev]
 }

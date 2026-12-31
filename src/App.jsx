@@ -40,7 +40,7 @@ const root = typeof document === 'undefined' ? null : document.documentElement
 
 // Splits a URL such as /play/godotchess or /projects?tab=games into what the app renders from.
 function parseRoute(url) {
-  const { pathname, search } = new URL(url, 'https://sahildasari.dev')
+  const { pathname, search } = new URL(url, 'https://www.sahildasari.dev')
   // Prerendered files are served as /projects.html etc. on some hosts.
   const [first, slug] = pathname
     .replace(/(\/index)?\.html$/, '')
@@ -188,6 +188,10 @@ export default function App({ url }) {
           <span lang="la">{motto.latin}</span>
           <span className="motto-translation">{motto.english}</span>
         </p>
+        {/* A plain HTML file, not a page of this app. The target keeps the click handler off it. */}
+        <a href="/plain" target="_self">
+          <span className="footer-wide">plain version for </span>agents
+        </a>
       </footer>
       {commandsOpen ? (
         <CommandBar

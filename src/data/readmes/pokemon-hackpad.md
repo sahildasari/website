@@ -2,10 +2,10 @@
 
 A custom 5-key macropad with a rotary encoder and an OLED display, designed end to end: schematic and PCB in KiCad, a 3D-printed case in Onshape, and custom QMK firmware for the RP2040.
 
-[![View PCB on KiCanvas](https://hack.club/pcb-badge)](https://kicanvas.org/?repo=https%3A%2F%2Fgithub.com%2Fsahilchess%2FPokemon-Hackpad%2Ftree%2Fmain%2Fhardware%2Fpcb)
+[![View PCB on KiCanvas](https://hack.club/pcb-badge)](https://kicanvas.org/?repo=https%3A%2F%2Fgithub.com%2Fsahildasari%2FPokemon-Hackpad%2Ftree%2Fmain%2Fhardware%2Fpcb)
 &nbsp;<img alt="Hackatime" src="https://hackatime.hackclub.com/api/v1/badge/U05D9BJD4UC/project/Pokemon-Hackpad,Pokemon%20Hackpad,Pokemon%20Hackpad%20Phantom">
 &nbsp;[Onshape CAD](https://cad.onshape.com/documents/8d1a80880a531cce319d6767/w/a72820820093b362710dff01/e/ab70c80eedf68ce27917fcfd)
-&nbsp;·&nbsp;[Project site](https://sahilchess.github.io/Pokemon-Hackpad/)
+&nbsp;·&nbsp;[Project site](https://sahildasari.github.io/Pokemon-Hackpad/)
 &nbsp;·&nbsp;[Demo video](https://user-cdn.hackclub-assets.com/01a20631-ce0f-7694-acb6-e5bbcc95c691/hackpad.mp4)
 
 <p align="center">

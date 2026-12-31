@@ -16,4 +16,4 @@ User-agent: Applebot-Extended
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://sahildasari.dev/sitemap.xml
+Sitemap: https://www.sahildasari.dev/sitemap.xml

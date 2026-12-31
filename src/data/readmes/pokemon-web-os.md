@@ -4,7 +4,7 @@
 
 a pokémon themed web desktop OS built with vanilla html, css, and js. made as part of hack club's webOS jam.
 
-**[live demo](https://sahilchess.github.io/Pokemon-Web-OS/)**
+**[live demo](https://sahildasari.github.io/Pokemon-Web-OS/)**
 
 ---
 
@@ -41,6 +41,6 @@ just open `index.html` in a browser, no build step needed.
 
 ## made by
 
-[@sahilchess](https://github.com/sahilchess)
+[@sahildasari](https://github.com/sahildasari)
 ## inspired by 
 [pokeOS.fun](pokeOS.fun)

@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react'
 import ContactIcons from '../components/ContactIcons'
+import CursorEscape from '../components/CursorEscape'
 import PageHeader from '../components/PageHeader'
 import ProjectRow from '../components/ProjectRow'
 import { blogEntries } from '../data/blogPages'
@@ -12,6 +14,9 @@ export default function HomePage() {
   const latestCommit = useLatestCommits()
   const { total, streak, hoursFor } = useHackatime()
   const building = getBuildingProjects()
+  // The title's cursor is home, 'leaving', 'out' playing, or 'returning'.
+  const [cursorPhase, setCursorPhase] = useState('home')
+  const cursorRef = useRef(null)
   const featured = getFeaturedProjects().filter(
     (project) => !project.building,
   )
@@ -29,7 +34,18 @@ export default function HomePage() {
         <circle cx="184" cy="114" r="5" />
         <circle cx="234" cy="138" r="5" />
       </svg>
-      <PageHeader description={homePageData.description} title={homePageData.title} />
+      <PageHeader
+        cursor={{
+          ref: cursorRef,
+          className: cursorPhase === 'home' ? 'title-cursor-loose' : 'title-cursor-away',
+          onClick: () => setCursorPhase('leaving'),
+        }}
+        description={homePageData.description}
+        title={homePageData.title}
+      />
+      {cursorPhase === 'home' ? null : (
+        <CursorEscape cursorRef={cursorRef} phase={cursorPhase} onPhase={setCursorPhase} />
+      )}
       <ContactIcons />
       {/* Live from Hackatime. A blank line holds the space until it answers. */}
       <p className="home-stats">
