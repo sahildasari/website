@@ -1767,6 +1767,122 @@ textarea {
   height: 0.8rem;
 }
 
+/* The hidden minesweeper board. Squares use the same copper line as the rest of the site. */
+.mines {
+  width: min(22.5rem, 100%);
+  margin-top: 1.6rem;
+}
+
+.mines-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.8rem;
+  color: var(--muted);
+  font-family: 'Google Sans Code', monospace;
+  font-size: 0.85rem;
+}
+
+.mines-bar p {
+  margin: 0;
+  margin-right: auto;
+}
+
+.mines-bar button {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.15rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+}
+
+.mines-bar button:hover,
+.mines-bar button[aria-pressed='true'] {
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.mines-board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+
+.mines-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  font-family: 'Google Sans Code', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.mines-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.mines-cell.is-open {
+  border-color: var(--line);
+  background: transparent;
+  cursor: default;
+  font-weight: 500;
+}
+
+.mines-cell.n1 { color: var(--accent); }
+.mines-cell.n2 { color: var(--text); }
+.mines-cell.n3 { color: var(--accent-bright); }
+.mines-cell.n4,
+.mines-cell.n5,
+.mines-cell.n6,
+.mines-cell.n7,
+.mines-cell.n8 { color: var(--muted); }
+
+/* A small flag: a pole and a cloth, so a mark does not read as a mine. */
+.mines-cell.is-flag::after {
+  width: 0.78rem;
+  height: 0.95rem;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 1.5px 0 / 0.58rem 0.42rem no-repeat;
+  content: '';
+}
+
+.mines-cell.is-hit {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.mines-cell.is-wrong {
+  opacity: 0.45;
+}
+
+.mines-dot {
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.mines-cell.is-hit .mines-dot {
+  background: var(--bg);
+}
+
 /* The game on the not-found page. */
 .lost-cursor canvas {
   display: block;

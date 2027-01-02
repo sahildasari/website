@@ -19,6 +19,7 @@ import {
   BlogPostPage,
   DemoPage,
   TerminalPage,
+  MinesPage,
 } from './pages'
 
 const pageMap = {
@@ -31,7 +32,25 @@ const pageMap = {
   play: DemoPage,
   pcb: DemoPage,
   terminal: TerminalPage,
+  mines: MinesPage,
 }
+
+// Nothing falls across a game or a board while it is in use.
+const quietPages = new Set(['play', 'pcb', 'mines'])
+
+// Up, up, down, down, left, right, left, right, b, a. Opens the hidden board.
+const konami = [
+  'ArrowUp',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowLeft',
+  'ArrowRight',
+  'b',
+  'a',
+]
 
 // Keyboard shortcuts: "g" then a page's first letter (g p = projects, g t = terminal).
 const goKeys = { ...Object.fromEntries(navItems.map((item) => [item.label[0], item.href])), t: '/terminal' }
@@ -99,22 +118,38 @@ export default function App({ url }) {
     }
 
     let goPressedAt = 0
+    let konamiAt = 0
 
     function handleKey(event) {
       const typing = event.target.closest?.('input, textarea, [contenteditable]')
       const shortcut = event.key === 'k' && (event.metaKey || event.ctrlKey)
+      const onBoard = event.target.closest?.('.mines-board')
 
       if (shortcut || (event.key === '/' && !typing)) {
         event.preventDefault()
         setCommandsOpen(true)
-      } else if (typing || event.metaKey || event.ctrlKey || event.altKey) {
-        // Leave typing and browser shortcuts alone.
+      } else if (typing || onBoard || event.metaKey || event.ctrlKey || event.altKey) {
+        // Leave typing, the mine board, and browser shortcuts alone.
+      } else if (event.key === konami[konamiAt] || event.key === konami[konamiAt].toUpperCase()) {
+        konamiAt += 1
+        if (konamiAt === konami.length) {
+          konamiAt = 0
+          navigate('/mines')
+        }
+        return
       } else if (event.key === 'g') {
+        konamiAt = 0
         goPressedAt = Date.now()
       } else if (goKeys[event.key] && Date.now() - goPressedAt < 1000) {
         goPressedAt = 0
         navigate(goKeys[event.key])
-      } else if (event.key === 'j' || event.key === 'k') {
+      } else {
+        // A wrong key drops the sequence, unless that key starts it over.
+        konamiAt = event.key === konami[0] ? 1 : 0
+      }
+
+      if (event.key === 'j' || event.key === 'k') {
+        konamiAt = 0
         // j and k walk down and up the project rows; enter opens the focused one.
         const rows = [...document.querySelectorAll('.project-main')]
         const index = rows.indexOf(document.activeElement) + (event.key === 'j' ? 1 : -1)
@@ -163,7 +198,7 @@ export default function App({ url }) {
   return (
     <main className="app-shell">
       {/* Nothing falls across a game or a board while it is in use. */}
-      <SeasonParticles season={pageMap[route.page] === DemoPage ? '' : season} />
+      <SeasonParticles season={quietPages.has(route.page) ? '' : season} />
       {/* Shared sidebar stays mounted across all routes. */}
       <SiteNav
         currentPage={route.page}
@@ -183,7 +218,7 @@ export default function App({ url }) {
           onToggleTheme={toggleTheme}
         />
       </div>
-      <Visitors hidden={pageMap[route.page] === DemoPage} />
+      <Visitors hidden={quietPages.has(route.page)} />
       {/* The motto stays pinned to the bottom of the screen; hover or tap it for the translation. */}
       <footer className="site-footer">
         <p tabIndex={0}>

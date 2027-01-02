@@ -17,7 +17,7 @@ Create a production build with `npm run build`, or serve that build locally with
 src/
 	App.jsx                   Route handling and the shared site shell
 	entry-server.jsx          Renders a route to HTML for the build-time prerender
-	components/               Navigation, command bar, project rows, seasonal particles, the 404 game
+	components/               Navigation, command bar, project rows, seasonal particles, the 404 game, minesweeper
 	data/
 		pages/                  Content and metadata for the main site pages
 		blogPages/              Blog post template and the (currently empty) post list
@@ -51,6 +51,7 @@ The site uses client-side path routes such as `/`, `/projects`, `/projects/<slug
 - **Page fades**: moving between pages fades the content area using the browser's View Transitions API (`src/lib/navigate.js`). Browsers without it, and visitors who ask for reduced motion, get an instant change.
 - **Visitor counts**: the bottom left panel shows visits, unique visitors, and people here now (`src/lib/visitors.js`). The totals are kept by [Abacus](https://abacus.jasoncameron.dev), a free counter service with no account. Only the live site adds to them; local previews just read. If Abacus is down, the panel doesn't show.
 - **Lost cursor**: the not-found page has a one-button jumping game drawn on a canvas (`src/components/LostCursor.jsx`). The best score stays in the browser. `src/components/CursorEscape.jsx` runs the same game on the home page when the title's cursor gets let out.
+- **Mines**: `/mines` is a small minesweeper board (`src/components/Minesweeper.jsx`). It is not in the nav. Type `mines` in the terminal, type `mines` in the command bar, or press up up down down left right left right b a. The first square is always safe, and the best time stays in the browser. `ls -a` in the terminal also shows a `.bin` folder with a few notes. The page is left out of the sitemap and marked noindex.
 - **Seasons**: an inline script in `index.html` sets `data-season` on `<html>` by date: winter (Dec 1 to Jan 5, snow), spring (Mar 20 to Apr 30, petals), summer (Jun 21 to Aug 31, fireflies), and autumn (Oct 1 to Nov 30, leaves). Every season is a canvas in `src/components/SeasonCanvas.jsx`: snow, petals, fireflies, and leaves drift aside when the pointer moves through them. Type `season spring` in the command bar to preview one.
 
 ## Page Data

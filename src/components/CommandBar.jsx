@@ -112,6 +112,15 @@ export default function CommandBar({ theme, onClose, onSeason, onToggleTheme }) 
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const commands = buildCommands({ theme, onSeason, onToggleTheme })
+  // The board stays out of the starting list. Typing its name is enough to find it.
+  if (query.toLowerCase().includes('mine')) {
+    commands.push({
+      verb: 'play',
+      label: 'mines',
+      hint: 'a hidden board',
+      run: () => navigate('/mines'),
+    })
+  }
   const results = query.trim() ? search(commands, query) : listVerbs(commands)
 
   // Focus the prompt on open, and hand focus back to whatever had it
