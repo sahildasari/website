@@ -309,6 +309,8 @@ export default function prerender() {
         { file: 'projects/index.html', routeKey: 'projects', meta: routes.projects, inSitemap: false },
         { file: 'about.html', routeKey: 'about', meta: routes.about },
         { file: 'terminal.html', routeKey: 'terminal', meta: routes.terminal },
+        // Hidden board. Kept out of the sitemap; the page itself is noindex.
+        { file: 'mines.html', routeKey: 'mines', meta: routes.mines, inSitemap: false },
         { file: 'blog.html', routeKey: 'blog', meta: routes.blog },
         ...blogEntries.map((post) => ({
           file: `blog/${post.slug}.html`,

@@ -65,6 +65,12 @@ export const routes = {
     // Nothing to index until posts exist.
     noindex: blogEntries.length === 0,
   },
+  mines: {
+    path: '/mines',
+    title: 'Sahil Dasari | Mines',
+    description: 'A small minesweeper board hidden on Sahil Dasari\'s site.',
+    noindex: true,
+  },
 }
 
 export function getPostMeta(slug) {

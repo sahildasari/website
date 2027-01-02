@@ -26,6 +26,14 @@ const files = {
   'motto.txt': [motto.latin, motto.english],
 }
 
+// Left out of a plain `ls`. `ls -a` shows the folder, and cat reads what is inside.
+const hidden = {
+  '.bin': ['.bin', 'notes.txt', 'todo.txt', 'scrap.kicad_pcb'],
+  'notes.txt': ['the cursor after the name on the home page is not stuck. click it.'],
+  'todo.txt': ['finish the keyboard', 'stop starting new boards', 'try: mines'],
+  'scrap.kicad_pcb': ['this one is not a real board. the real ones are on the projects page.'],
+}
+
 // Finds a project by its slug, or failing that by any part of its name ("chess").
 const squash = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '')
 
@@ -55,9 +63,14 @@ const commands = {
   ls: {
     usage: 'ls [folder]',
     about: 'list files, or the projects in a folder',
-    run([path = '']) {
+    run(args) {
+      const showHidden = args.some((arg) => arg.startsWith('-') && arg.includes('a'))
+      const path = args.find((arg) => !arg.startsWith('-')) ?? ''
       const folder = path.split('/').filter(Boolean).pop()
-      if (!folder || folder === '~') return [[...Object.keys(files), 'projects/'].join('  ')]
+      if (!folder || folder === '~') {
+        return [[...Object.keys(files), ...(showHidden ? ['.bin'] : []), 'projects/'].join('  ')]
+      }
+      if (folder === '.bin') return [hidden['.bin'].filter((name) => name !== '.bin').join('  ')]
       if (folder === 'projects') return [folders.map((name) => `${name}/`).join('  ')]
       if (!folders.includes(folder)) return [`ls: ${path}: no such folder`]
       return [
@@ -75,6 +88,8 @@ const commands = {
       const name = args.join(' ')
       if (!name) return ['cat: read what? try: cat about.txt']
       if (files[name]) return files[name]
+      if (name === '.bin') return ['cat: .bin: is a folder. try: ls .bin']
+      if (hidden[name]) return hidden[name]
 
       const project = findProject(name)
       if (!project) return [`cat: ${name}: no such file or project`]
@@ -169,6 +184,12 @@ const commands = {
   sudo: { run: () => ['guest is not in the sudoers file. this incident will be reported.'] },
   rm: { run: () => ['rm: permission denied. nice try.'] },
   vim: { run: () => ['you would never get back out. try cat instead.'] },
+  mines: {
+    run() {
+      navigate('/mines')
+      return ['opening the board...']
+    },
+  },
 }
 
 // Other names for the same commands, including the verbs the command bar uses.
@@ -181,7 +202,16 @@ function complete(input) {
   const names =
     words.length === 0
       ? Object.keys(commands).filter((name) => commands[name].about)
-      : [...Object.keys(files), 'projects/', ...folders, ...pages, ...seasons, ...projects.map((p) => p.slug)]
+      : [
+          ...Object.keys(files),
+          ...Object.keys(hidden),
+          'projects/',
+          '.bin/',
+          ...folders,
+          ...pages,
+          ...seasons,
+          ...projects.map((p) => p.slug),
+        ]
   const matches = names.filter((name) => name.startsWith(typed))
   if (!typed || matches.length === 0) return input
 
